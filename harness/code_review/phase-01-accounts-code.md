@@ -1,0 +1,9 @@
+# M1 code review
+
+Branch `codex/m1-security-accounts`, range `955b2ab77dd185a6ad7654096efb9c50dd5c962b..b553c4f6026c23c4ba4b726b5852d08d0d4914f6`.
+
+Scope covers accounts forms, views, URLs, templates and tests, ingredient views, navbar and ownership tests, PLANS.md and harness contracts, plan, state and verification.
+
+Independent reviewer `/root/staff` approved the implementation. Reviewed account and ingredient behavior, tests and the passing regression log. Isolated Django system checks passed. Diff checks passed. No P0–P3 findings. The reviewer did not rerun the suite. Coordinator runs passed 81 tests twice including live HTTP and in-memory email. No external email or production deployment tested.
+
+The milestone remains open pending historical credential retirement evidence and final reviews. Synchronous reset timing and legacy dependency risks remain documented. No new deferrals.
