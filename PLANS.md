@@ -9,7 +9,7 @@
 | M0.5 AIDD adoption and baseline | `codex/phase-00-5-aidd-baseline` | Complete | [PR 12](https://github.com/talaniz/hashtagbrews/pull/12), [main CI passed](https://github.com/talaniz/hashtagbrews/actions/runs/52617732090) at 955b2ab |
 | M1 Security and accounts | `codex/m1-security-accounts` | Complete | [PR 13](https://github.com/talaniz/hashtagbrews/pull/13), [main CI](https://github.com/talaniz/hashtagbrews/actions/runs/52630226855) passed at 2441211 |
 | M2 Platform modernization | `codex/m2-platform-modernization` | Complete | [PR #14](https://github.com/talaniz/hashtagbrews/pull/14) · [main CI](https://github.com/talaniz/hashtagbrews/actions/runs/52637448317) at 28a4328 |
-| M3 PostgreSQL search | `codex/m3-postgresql-search` | Verification | [Search parity and rollback](harness/tests.md#m3-verification) |
+| M3 PostgreSQL search | `codex/m3-postgresql-search` | [PR 15](https://github.com/talaniz/hashtagbrews/pull/15) in review | [Search parity and rollback](harness/tests.md#m3-verification) |
 | M4 Ingredient inventory | From accepted M3 | Pending M3 | Private stock tracking |
 | **STOP after M4** | Separate Python repository | Requires library design with owner | No application work until checkpoint cleared |
 | M5 Library integration | From accepted M4 | Pending library checkpoint | Versioned dependency |
