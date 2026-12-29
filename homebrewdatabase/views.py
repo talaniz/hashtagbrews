@@ -5,9 +5,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .forms import HopForm, GrainForm, YeastForm
 from .models import Hop, Grain, Yeast
 
-from elasticsearch import Elasticsearch
+from homebrewdatabase.search import search_client
 
-es_client = Elasticsearch()
+es_client = search_client()
 
 
 def _catalog_rows(entries, model, user):
@@ -52,7 +52,7 @@ def hops(request):
                  - 'form'
     """
 
-    es = Elasticsearch()
+    es = search_client()
     if request.GET.get('query'):
         entries = es.search(index='hop', body={"query": {
                                                     "query_string": {
@@ -167,7 +167,7 @@ def grains(request):
                 - 'hops'
                 - 'form'
     """
-    es = Elasticsearch()
+    es = search_client()
     if request.GET.get('query'):
         entries = es.search(index='grain', body={"query": {
                                                       "query_string": {
@@ -281,7 +281,7 @@ def yeasts(request):
                 - 'form'
     """
 
-    es = Elasticsearch()
+    es = search_client()
     if request.GET.get('query'):
         entries = es.search(index='yeast',
                             body={"query": {

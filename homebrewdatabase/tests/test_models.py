@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.test import TestCase
 
-from elasticsearch import Elasticsearch
+from homebrewdatabase.search import search_client
 
 from homebrewdatabase.models import Hop, Grain, Yeast
 
@@ -12,7 +12,7 @@ class HopModelTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='testuser', email="antonio.alaniz@gmail.com",
                                              password='testpassword')
-        self.es_client = Elasticsearch()
+        self.es_client = search_client()
         call_command('push_hop_to_index')
 
     def tearDown(self):
@@ -90,7 +90,7 @@ class GrainModelTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='testuser', email="antonio.alaniz@gmail.com",
                                              password='testpassword')
-        self.es_client = Elasticsearch()
+        self.es_client = search_client()
         call_command('push_grain_to_index')
 
     def tearDown(self):
@@ -166,7 +166,7 @@ class YeastModelTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='testuser', email="antonio.alaniz@gmail.com",
                                              password='testpassword')
-        self.es_client = Elasticsearch()
+        self.es_client = search_client()
         call_command('push_yeast_to_index')
 
     def tearDown(self):

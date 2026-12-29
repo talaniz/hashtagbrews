@@ -1,12 +1,9 @@
 from elasticsearch.client import IndicesClient
-from elasticsearch import Elasticsearch, RequestsHttpConnection
+from homebrewdatabase.search import search_client
 
 from django.core.management.base import BaseCommand
 
-ES_CLIENT = Elasticsearch(
-    ['http://127.0.0.1:9200/'],
-    connection_class=RequestsHttpConnection
-)
+ES_CLIENT = search_client()
 
 es_mapping = {
     'properties': {

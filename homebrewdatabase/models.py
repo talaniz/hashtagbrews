@@ -2,7 +2,7 @@ from django.conf import settings
 from django.urls import reverse
 from django.db import models
 
-from elasticsearch import Elasticsearch
+from homebrewdatabase.search import search_client
 from elasticsearch.client import IndicesClient
 
 
@@ -52,7 +52,7 @@ class Hop(models.Model):
         return reverse('updatehops', kwargs={'pk': self.id})
 
     def save(self, *args, **kwargs):
-        es_client = Elasticsearch()
+        es_client = search_client()
         es_index_client = IndicesClient(client=es_client)
         super(Hop, self).save(*args, **kwargs)
         if self.pk is not None:
@@ -86,7 +86,7 @@ class Hop(models.Model):
             )
 
     def delete(self, *args, **kwargs):
-        es_client = Elasticsearch()
+        es_client = search_client()
         hop_id = self.pk
         super(Hop, self).delete(*args, **kwargs)
         es_client.delete(
@@ -124,7 +124,7 @@ class Grain(models.Model):
     comments = models.TextField(default='')
 
     def save(self, *args, **kwargs):
-        es_client = Elasticsearch()
+        es_client = search_client()
         es_index_client = IndicesClient(client=es_client)
         super(Grain, self).save(*args, **kwargs)
         if self.pk is not None:
@@ -159,7 +159,7 @@ class Grain(models.Model):
             )
 
     def delete(self, *args, **kwargs):
-        es_client = Elasticsearch()
+        es_client = search_client()
         grain_id = self.pk
         super(Grain, self).delete(*args, **kwargs)
         es_client.delete(
@@ -261,7 +261,7 @@ class Yeast(models.Model):
     comments = models.TextField()
 
     def save(self, *args, **kwargs):
-        es_client = Elasticsearch()
+        es_client = search_client()
         es_index_client = IndicesClient(client=es_client)
         super(Yeast, self).save(*args, **kwargs)
         if self.pk is not None:
@@ -304,7 +304,7 @@ class Yeast(models.Model):
             )
 
     def delete(self, *args, **kwargs):
-        es_client = Elasticsearch()
+        es_client = search_client()
         yeast_id = self.pk
         super(Yeast, self).delete(*args, **kwargs)
         es_client.delete(

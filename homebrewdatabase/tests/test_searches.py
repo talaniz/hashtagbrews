@@ -1,16 +1,16 @@
 from django.core.management import call_command
 from django.contrib.auth.models import User
 from django.test import TestCase
-from django.utils.six import StringIO
+from io import StringIO
 
-from elasticsearch import Elasticsearch, RequestsHttpConnection
+from homebrewdatabase.search import search_client
 from elasticsearch.client import IndicesClient
 
 
 class TestSearch(TestCase):
 
     def setUp(self):
-        self.es = Elasticsearch()
+        self.es = search_client()
         self.client = IndicesClient(client=self.es)
         self.user = User.objects.create_user(username='testuser', email="antonio.alaniz@gmail.com",
                                              password='testpassword')
