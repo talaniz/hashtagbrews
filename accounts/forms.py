@@ -27,6 +27,12 @@ class RegisterForm(RegistrationForm):
     password1 = forms.CharField(strip=False, widget=forms.PasswordInput(attrs={'class': 'form-control'}))
     password2 = forms.CharField(strip=False, widget=forms.PasswordInput(attrs={'class': 'form-control'}))
 
+    def clean_password1(self):
+        password = self.cleaned_data['password1']
+        if not password.strip():
+            raise forms.ValidationError('Enter a password that is not all whitespace.')
+        return password
+
 
 class RecoveryForm(PasswordResetForm):
     def send_mail(self, subject_template_name, email_template_name, context,

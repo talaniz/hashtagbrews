@@ -89,3 +89,17 @@ class AccountFlows(TestCase):
         response = self.client.post(reverse('logout'))
         self.assertEqual(response.status_code, 302)
         self.assertEqual(self.client.session.get('marker'), 'retained')
+
+    def test_registration_rejects_blank_password_without_trimming_valid_ones(self):
+        data = {'username': 'porter', 'email': 'porter@example.org'}
+        for password in [' ' * 16, ' \t\u2003' * 6]:
+            response = self.client.post(reverse('register'), dict(
+                data, password1=password, password2=password))
+            self.assertEqual(response.status_code, 200)
+            self.assertIn('password1', response.context['form'].errors)
+            self.assertFalse(User.objects.filter(username='porter').exists())
+        password = '  Spaced-porter-302  '
+        response = self.client.post(reverse('register'), dict(
+            data, password1=password, password2=password))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(User.objects.get(username='porter').check_password(password))
