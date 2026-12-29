@@ -7,8 +7,8 @@
 | M0 Delivery Harness | `codex/phase-00-delivery-harness` | Complete | Merged to `main` at `f7bf1fa`; post-merge CI passed |
 | Post-M0 Governance | `codex/post-m0-governance` | Merged | [PR 11](https://github.com/talaniz/hashtagbrews/pull/11), [main CI passed](https://github.com/talaniz/hashtagbrews/actions/runs/33221019667) at `35473db` |
 | M0.5 AIDD adoption and baseline | `codex/phase-00-5-aidd-baseline` | Complete | [PR 12](https://github.com/talaniz/hashtagbrews/pull/12), [main CI passed](https://github.com/talaniz/hashtagbrews/actions/runs/52617732090) at 955b2ab |
-| M1 Security and accounts | `codex/m1-security-accounts` | In progress | See M1 evidence below |
-| M2 Platform modernization | From accepted M1 | Pending M1 | Runtime and browser coverage |
+| M1 Security and accounts | `codex/m1-security-accounts` | Complete | [PR 13](https://github.com/talaniz/hashtagbrews/pull/13), [main CI](https://github.com/talaniz/hashtagbrews/actions/runs/52630226855) passed at 2441211 |
+| M2 Platform modernization | `codex/m2-platform-modernization` | In progress | [Active contract](harness/contracts.json) |
 | M3 PostgreSQL search | From accepted M2 | Pending M2 | Search parity and rollback |
 | M4 Ingredient inventory | From accepted M3 | Pending M3 | Private stock tracking |
 | **STOP after M4** | Separate Python repository | Requires library design with owner | No application work until checkpoint cleared |
@@ -115,6 +115,14 @@ Both running project database logins were rotated after backups. New TCP and Dja
 
 ### Devin review follow-up
 
-Coordinate with Pixel for each Hashtag Brews PR. The delivery thread owns triage, fixes and verification. Share the PR and reviewed revision with Pixel, reconcile each finding and record any remaining disagreement. Check comments and unresolved threads after every new review, including after marking ready. A successful Devin status only indicates that analysis completed. Keep changes in draft during fixes, repeat affected reviews and CI and leave merge to the owner.
+Coordinate with Pixel for each Hashtag Brews PR. The delivery thread owns triage, fixes and verification. Share the PR and reviewed revision with Pixel, reconcile each finding and record any remaining disagreement. Check comments and unresolved threads after every new review, including after marking ready. A successful Devin status only indicates that analysis completed. Keep changes in draft during fixes, repeat affected reviews and CI and leave merge to Pixel under delegated authority.
 
 PR 13 at 57f47e9 had four findings. Regression tests reproduced all four before changes. The revised login and registration forms preserve password whitespace. Inactive login failures use the same message as unknown accounts. Anonymous logout leaves session state intact. Catalogue actions depend on database ownership even when search metadata is stale. Verify the revised head before closing the findings.
+
+## M2 platform modernization
+
+M1 accepted at 2441211e38c8e85249a45f3c2da8f3178fd39c8c. Its tree matches ac8d639dc2ec65a3da1bbcd87458b76635f5439d. All 86 tests and independent reviews passed. Five Devin threads resolved. Pixel confirmed the post-merge run and authorized M2 in the [coordination thread](https://delightful-devrel.slack.com/archives/C0CV50AQW2Z/p1798584753788049).
+
+The starting Dependabot snapshot contains 142 records across two manifests, including 8 critical and 46 high. Record counts include duplicated requirements. Verify installed versions separately and check default-branch alerts again after merge.
+
+Target Python 3.13, Django 5.2 LTS and PostgreSQL 17. Keep the legacy search service isolated through M2. M3 owns search replacement. Leave existing development databases untouched. Pixel owns merge after matching independent reviews, CI and Devin checks. Stop after M4.

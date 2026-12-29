@@ -36,63 +36,62 @@
     ]
   },
   "milestone": {
-    "goal": "M1 Security and accounts",
+    "goal": "M2 supported platform and dependency remediation",
     "scope": [
-      "Owner-only mutations",
-      "Authentication and password recovery",
-      "Credential retirement evidence"
+      "Python 3.13, Django 5.2 LTS, PostgreSQL 17",
+      "Dependency audit and CI",
+      "Headless browser coverage"
     ],
     "boundaries": [
-      "No dependency modernization, deployment or external credential changes"
+      "No live database migration or deployment",
+      "Keep search behavior through M3 handoff",
+      "No inventory or brewing formulas"
     ],
     "dependencies": [
-      "M0.5 accepted at 955b2ab",
-      "Owner-approved development scope for credential verification"
+      "M1 accepted at 2441211",
+      "Isolated PostgreSQL and Elasticsearch services"
     ],
     "criteria": [
       {
-        "id": "M1-1",
+        "id": "M2-1",
         "weight": 30,
-        "outcome": "Only owners mutate ingredients",
-        "method": "Run authorization and existing model view tests for all three ingredient types",
-        "evidence": "authorization.txt",
+        "outcome": "Modern runtime preserves M1 behavior",
+        "method": "Install pinned dependencies and run Django checks and both deterministic suites",
+        "evidence": "tests.txt",
         "artifacts": {
-          "authorization.txt": "test",
-          "walkthrough.txt": "walkthrough"
+          "tests.txt": "test"
         }
       },
       {
-        "id": "M1-2",
+        "id": "M2-2",
         "weight": 25,
-        "outcome": "Login stays local, logout requires CSRF-protected POST and registration and admin creation work",
-        "method": "Run accounts tests and inspect login screenshot",
-        "evidence": "accounts.txt",
+        "outcome": "Address vulnerable Python dependencies",
+        "method": "Compare baseline alerts and audit both installed dependency sets, documenting remaining risks",
+        "evidence": "audit.txt",
         "artifacts": {
-          "accounts.txt": "test",
-          "login.png": "screenshot",
-          "walkthrough.txt": "walkthrough"
+          "audit.txt": "test"
         }
       },
       {
-        "id": "M1-3",
-        "weight": 30,
-        "outcome": "Recovery gives generic responses and single-use links to stored recipients",
-        "method": "Run recovery tests and inspect reset screenshot",
-        "evidence": "recovery.txt",
+        "id": "M2-3",
+        "weight": 25,
+        "outcome": "Preserve existing data and demonstrate rollback",
+        "method": "Migrate a disposable legacy database, compare seeded rows and verify a restored backup",
+        "evidence": "migration.txt",
         "artifacts": {
-          "recovery.txt": "test",
-          "password_reset.png": "screenshot",
-          "walkthrough.txt": "walkthrough"
+          "migration.txt": "test",
+          "migration-walkthrough.txt": "walkthrough"
         }
       },
       {
-        "id": "M1-4",
-        "weight": 15,
-        "outcome": "Rotate both known development database logins and replace the active preview signing key",
-        "method": "Inspect sanitized rotation and reconnect results, fresh preview key generation, current CI settings and owner acceptance of unknown historical copies as residual risk",
-        "evidence": "retirement.txt",
+        "id": "M2-4",
+        "weight": 20,
+        "outcome": "Browser covers account and ingredient flows",
+        "method": "Run headless login, ingredient workflow and logout, inspect screenshot",
+        "evidence": "browser.txt",
         "artifacts": {
-          "retirement.txt": "test"
+          "browser.txt": "test",
+          "browser.png": "screenshot"
         }
       }
     ]

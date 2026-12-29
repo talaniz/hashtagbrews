@@ -1,3 +1,3 @@
-# M1 checkpoint
+# M2 checkpoint
 
-M0.5 merged at 955b2ab and passed main CI. M1 implementation and local verification are underway. Check the [ledger](../PLANS.md) and review records before resuming.
+M1 accepted at 2441211. M2 started from that clean main tree. See [ledger](../PLANS.md) and [criteria](contracts.json). No M2 acceptance or merge yet.
