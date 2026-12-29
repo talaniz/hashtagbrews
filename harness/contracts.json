@@ -36,50 +36,63 @@
     ]
   },
   "milestone": {
-    "goal": "M0.5 Adopt AIDD and establish the baseline",
+    "goal": "M1 Security and accounts",
     "scope": [
-      "Roadmap reconciliation",
-      "Portable contracts and reviewer profiles",
-      "Legacy regression baseline"
+      "Owner-only mutations",
+      "Authentication and password recovery",
+      "Credential retirement evidence"
     ],
     "boundaries": [
-      "No product, dependency or database changes",
-      "No M1 implementation or publication"
+      "No dependency modernization, deployment or external credential changes"
     ],
     "dependencies": [
-      "Governance merge 35473db",
-      "Python 3.11+ for AIDD",
-      "Python 3.9, PostgreSQL 10 and Elasticsearch 5.6 for legacy tests"
+      "M0.5 accepted at 955b2ab",
+      "Owner confirmation for historical credentials"
     ],
     "criteria": [
       {
-        "id": "B1",
+        "id": "M1-1",
         "weight": 30,
-        "outcome": "Hybrid roadmap stops after M4 before M5",
-        "method": "Inspect PLANS.md and README.md against the approved sequence including L0 through L7",
-        "evidence": "roadmap.txt",
+        "outcome": "Only owners mutate ingredients",
+        "method": "Run authorization and existing model view tests for all three ingredient types",
+        "evidence": "authorization.txt",
         "artifacts": {
-          "roadmap.txt": "test"
+          "authorization.txt": "test",
+          "walkthrough.txt": "walkthrough"
         }
       },
       {
-        "id": "B2",
-        "weight": 30,
-        "outcome": "AIDD recognizes onboarding and validates contracts",
-        "method": "Repeat onboard preview and validate-contracts, parse reviewer TOML",
-        "evidence": "contracts.txt",
+        "id": "M1-2",
+        "weight": 25,
+        "outcome": "Login stays local, logout requires CSRF-protected POST and registration and admin creation work",
+        "method": "Run accounts tests and inspect login screenshot",
+        "evidence": "accounts.txt",
         "artifacts": {
-          "contracts.txt": "test"
+          "accounts.txt": "test",
+          "login.png": "screenshot",
+          "walkthrough.txt": "walkthrough"
         }
       },
       {
-        "id": "B3",
-        "weight": 40,
-        "outcome": "Legacy deterministic suite passes unchanged",
-        "method": "Run both application suites as documented in README after service readiness",
-        "evidence": "baseline.txt",
+        "id": "M1-3",
+        "weight": 30,
+        "outcome": "Recovery gives generic responses and single-use links to stored recipients",
+        "method": "Run recovery tests and inspect reset screenshot",
+        "evidence": "recovery.txt",
         "artifacts": {
-          "baseline.txt": "test"
+          "recovery.txt": "test",
+          "password_reset.png": "screenshot",
+          "walkthrough.txt": "walkthrough"
+        }
+      },
+      {
+        "id": "M1-4",
+        "weight": 15,
+        "outcome": "Historical credentials retired or rotated",
+        "method": "Inspect sanitized owner attestation covering Django keys and database passwords",
+        "evidence": "retirement.txt",
+        "artifacts": {
+          "retirement.txt": "test"
         }
       }
     ]

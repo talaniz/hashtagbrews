@@ -1,0 +1,27 @@
+{% extends 'homebrewdatabase/index.html' %}
+{% block title %}<title>{{ title }} | Hashtag Brews</title>{% endblock %}
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-sm-6 col-sm-offset-3">
+      <h1>{{ title }}</h1>
+      {% if form %}
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button class="btn btn-primary" type="submit">
+            {% if validlink %}Save new password{% else %}Request reset email{% endif %}
+          </button>
+        </form>
+      {% elif request.resolver_match.url_name == 'password_reset_done' %}
+        <p>If an active account matches that address, check your inbox for a reset link.</p>
+      {% elif request.resolver_match.url_name == 'password_reset_complete' %}
+        <p>Your password has changed.</p>
+      {% else %}
+        <p>This link is invalid or has expired. <a href="{% url 'password_reset' %}">Request a new link</a>.</p>
+      {% endif %}
+      <p><a href="{% url 'login' %}">Return to login</a></p>
+    </div>
+  </div>
+</main>
+{% endblock %}

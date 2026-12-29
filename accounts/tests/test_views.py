@@ -283,7 +283,7 @@ class TestLoginPage(TestCase):
         self.post_login_check('grains')
         self.post_login_check('yeasts')
 
-        response = self.client.get('/accounts/logout/',
+        response = self.client.post('/accounts/logout/',
                                    data={'user': self.user}, follow=True)
 
         self.assertEqual(response.status_code, 200,

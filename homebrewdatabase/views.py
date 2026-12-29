@@ -1,6 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import HopForm, GrainForm, YeastForm
 from .models import Hop, Grain, Yeast
@@ -91,6 +91,7 @@ def addhops(request):
     return render(request, 'homebrewdatabase/addhops.html', {'form': add_form})
 
 
+@login_required
 def updatehops(request, pk):
     """
     Modal form to update a hop record. Shows all form fields.
@@ -106,7 +107,7 @@ def updatehops(request, pk):
         * success_url: 'hops_list'
     """
 
-    hop_record = Hop.objects.filter(pk=pk)[0]
+    hop_record = get_object_or_404(Hop, pk=pk, user=request.user)
     edit_form = HopForm(request.POST or None, instance=hop_record)
 
     if request.method == 'POST':
@@ -127,6 +128,7 @@ def updatehops(request, pk):
                    })
 
 
+@login_required
 def deletehops(request, pk):
     """
     Modal form to delete hop record. Shows hop record name
@@ -137,7 +139,7 @@ def deletehops(request, pk):
             * success_url: 'hops_list'
     """
 
-    hop_record = Hop.objects.filter(pk=pk)[0]
+    hop_record = get_object_or_404(Hop, pk=pk, user=request.user)
 
     if request.method == 'POST':
         hop_record.delete()
@@ -206,6 +208,7 @@ def addgrains(request):
     return render(request, 'homebrewdatabase/addgrains.html', {'form': add_form})
 
 
+@login_required
 def updategrains(request, pk):
     """
     Modal form to update a grain record. Shows all form fields.
@@ -221,7 +224,7 @@ def updategrains(request, pk):
             * success_url: 'grains_list'
     """
 
-    grain_record = Grain.objects.filter(pk=pk)[0]
+    grain_record = get_object_or_404(Grain, pk=pk, user=request.user)
     edit_form = GrainForm(request.POST or None, instance=grain_record)
 
     if request.method == 'POST':
@@ -241,6 +244,7 @@ def updategrains(request, pk):
                   })
 
 
+@login_required
 def deletegrains(request, pk):
     """
     Modal form to delete grain record. Shows grain record name
@@ -251,7 +255,7 @@ def deletegrains(request, pk):
             * success_url: 'grains_list'
     """
 
-    grain_record = Grain.objects.filter(pk=pk)[0]
+    grain_record = get_object_or_404(Grain, pk=pk, user=request.user)
 
     if request.method == 'POST':
         grain_record.delete()
@@ -326,6 +330,7 @@ def addyeasts(request):
     return render(request, 'homebrewdatabase/addyeasts.html', {'form': add_form})
 
 
+@login_required
 def updateyeasts(request, pk):
     """
     Modal form to update a yeast record. Shows all form fields.
@@ -341,7 +346,7 @@ def updateyeasts(request, pk):
             * success_url: 'yeasts_list'
     """
 
-    yeast_record = Yeast.objects.filter(pk=pk)[0]
+    yeast_record = get_object_or_404(Yeast, pk=pk, user=request.user)
     edit_form = YeastForm(request.POST or None, instance=yeast_record)
 
     if request.method == 'POST':
@@ -361,6 +366,7 @@ def updateyeasts(request, pk):
                    })
 
 
+@login_required
 def deleteyeasts(request, pk):
     """
     Modal form to delete yeast record. Shows yeast record name
@@ -371,7 +377,7 @@ def deleteyeasts(request, pk):
             * success_url: 'yeasts_list'
     """
 
-    yeast_record = Yeast.objects.filter(pk=pk)[0]
+    yeast_record = get_object_or_404(Yeast, pk=pk, user=request.user)
 
     if request.method == 'POST':
         yeast_record.delete()

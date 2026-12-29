@@ -6,8 +6,8 @@
 | --- | --- | --- | --- |
 | M0 Delivery Harness | `codex/phase-00-delivery-harness` | Complete | Merged to `main` at `f7bf1fa`; post-merge CI passed |
 | Post-M0 Governance | `codex/post-m0-governance` | Merged | [PR 11](https://github.com/talaniz/hashtagbrews/pull/11), [main CI passed](https://github.com/talaniz/hashtagbrews/actions/runs/33221019667) at `35473db` |
-| M0.5 AIDD adoption and baseline | `codex/phase-00-5-aidd-baseline` | In progress | [Verification](harness/tests.md), review pending |
-| M1 Security and accounts | New branch from accepted M0.5 | Pending M0.5 | Assess existing work first |
+| M0.5 AIDD adoption and baseline | `codex/phase-00-5-aidd-baseline` | Complete | [PR 12](https://github.com/talaniz/hashtagbrews/pull/12), [main CI passed](https://github.com/talaniz/hashtagbrews/actions/runs/52617732090) at 955b2ab |
+| M1 Security and accounts | `codex/m1-security-accounts` | In progress | See M1 evidence below |
 | M2 Platform modernization | From accepted M1 | Pending M1 | Runtime and browser coverage |
 | M3 PostgreSQL search | From accepted M2 | Pending M2 | Search parity and rollback |
 | M4 Ingredient inventory | From accepted M3 | Pending M3 | Private stock tracking |
@@ -92,3 +92,11 @@ Resume at M5 only after recording the accepted library release, installation pro
 - Remote CI passed on commit `6518865`: the SHA-pinned Gitleaks scan and Django test jobs both succeeded. The final M0 review has no code/config findings; the gate approver accepted deferral of external credential rotation to M1.
 - Legacy Selenium functional tests remain outside GitHub Actions. M2 will baseline their state and choose a modern headless browser-test approach before changing them.
 - M0 merged to `main` through pull request #10 on 2026-08-28. Its post-merge GitHub Actions run passed on `f7bf1fa`.
+
+## M1 evidence
+
+The accepted M0.5 tree matches the reviewed revision. Reused the ownership checks, test cases and POST logout pattern from 4bb779f without changing the other checkout. Django LoginView replaces manual authentication. Recovery uses the stored recipient, neutral responses and single-use links. See [verification](harness/tests.md).
+
+GitHub reported eight critical Dependabot records for four advisories across Django and urllib3 (125/123, 99/98, 97/96 and 8/7). No dependency fixes claimed. Prioritize supported versions and recheck alerts in M2. Keep the legacy stack isolated. No production deployment.
+
+M0 recorded old Django signing keys and PostgreSQL credentials in obsolete Travis and local settings. Owner confirmation of retirement or rotation remains required. Never include values in evidence.

@@ -3,34 +3,29 @@ from django.urls import reverse
 from django.http.response import HttpResponseRedirect
 from django.shortcuts import render, redirect
 
+from django.contrib.auth.views import LoginView
+from django.views.decorators.http import require_POST
+
 from accounts.forms import LoginForm, RegisterForm
 
 
-def login(request):
-    """Site main login page."""
+class AccountLogin(LoginView):
+    template_name = 'accounts/login.html'
+    authentication_form = LoginForm
 
-    login_form = LoginForm(request.POST or None)
-
-    if request.method == 'POST':
-        username = request.POST['username']
-        password = request.POST['password']
-
-        user = authenticate(username=username, password=password)
-
-        if user is not None:
-            auth_login(request, user)
-
-            if request.POST['next'] != "":
-                return HttpResponseRedirect(request.POST['next'])
-            else:
-                return HttpResponseRedirect(reverse('beerdb_main'))
-        # TODO: Need to add a redirect with form errors here
-    return render(request, 'accounts/login.html', {'form': login_form})
+    def get_success_url(self):
+        target = self.get_redirect_url()
+        if target.startswith('/') and not target.startswith('//') and not any(
+                c in target for c in ('\\', '\r', '\n', '\t')):
+            return target
+        return reverse('beerdb_main')
 
 
+@require_POST
 def logout(request):
     auth_logout(request)
     return redirect('index')
+
 
 def register(request):
     """Site registration form view."""
