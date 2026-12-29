@@ -23,6 +23,14 @@ class SecurityEndToEndTestCase(LiveServerTestCase):
             user=self.alice, name='E2E Cascade', min_alpha_acid=4.0,
             max_alpha_acid=6.0, country='USA', comments='e2e')
 
+    def _session(self):
+        session = requests.Session()
+        self.addCleanup(session.close)
+        # Keep cookies across requests without reusing a socket the legacy
+        # Django test server may already have closed.
+        session.headers['Connection'] = 'close'
+        return session
+
     def _login(self, session, username, password, next_url):
         # Fetch the login page so Django issues the csrftoken cookie, then
         # submit with that token in the X-CSRFToken header (canonical
@@ -63,20 +71,20 @@ class SecurityEndToEndTestCase(LiveServerTestCase):
         self.assertEqual(resp.status_code, 405)
 
         # Unsafe next is ignored.
-        s1 = requests.Session()
+        s1 = self._session()
         resp = self._login(s1, 'alice', 'alicepass', 'https://evil.example.com/phish')
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(resp.headers['Location'], '/beerdb/')
 
         # Safe internal next is honored.
-        s2 = requests.Session()
+        s2 = self._session()
         resp = self._login(s2, 'alice', 'alicepass', '/beerdb/hops/')
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(resp.headers['Location'], '/beerdb/hops/')
 
         # A user cannot edit another user's record (non-enumerating 404).
-        s3 = requests.Session()
-        self._login(s3, 'bob', 'bobpass', '')
+        s3 = self._session()
+        self.assertEqual(self._login(s3, 'bob', 'bobpass', '').status_code, 302)
         resp = s3.get(self.live_server_url + edit_url, allow_redirects=False)
         self.assertEqual(resp.status_code, 404)
 

@@ -14,3 +14,7 @@ Run the README deterministic suite with disposable services after search health 
 - M1-2 covers registration, Django admin creation, missing login fields, internal redirects, external fallback and POST logout. The live HTTP test uses a real session and CSRF cookie.
 - M1-3 compares unknown, inactive and active responses, delivery failures, stored recipients, password replacement and token reuse. Inspect the login and recovery screens. Only the in-memory email backend was tested. Synchronous mail timing may differ. Deployment requires trusted hosts, HTTPS and working mail delivery.
 - M1-4 verifies both known database rotations, Django reconnection, the fresh preview signing key and separate CI configuration. See the owner decision in PLANS.md. Never copy secret material into a test or report.
+
+### M1 live HTTP regression
+
+[Run 52621333736](https://github.com/talaniz/hashtagbrews/actions/runs/52621333736) passed 59 ingredient tests but the account walkthrough lost its connection after login before the cross-owner GET. The test now requests a fresh connection per request, preserves session cookies, asserts the second user's login and closes its sessions. No retry or assertion bypass. Verify both suites on GitHub Actions using the updated revision.
