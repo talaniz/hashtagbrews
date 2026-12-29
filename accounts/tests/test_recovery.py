@@ -103,3 +103,14 @@ class AccountFlows(TestCase):
             data, password1=password, password2=password))
         self.assertEqual(response.status_code, 302)
         self.assertTrue(User.objects.get(username='porter').check_password(password))
+
+    def test_registration_preserves_case_distinct_usernames(self):
+        password = 'Different-strong-phrase-194'
+        data = {'username': 'Brewer', 'email': 'different@example.org',
+                'password1': password, 'password2': password}
+        self.assertEqual(self.client.post(reverse('register'), data).status_code, 302)
+        self.assertTrue(User.objects.get(username='Brewer').check_password(password))
+        self.assertEqual(User.objects.filter(username__iexact='brewer').count(), 2)
+        self.client.logout()
+        duplicate = self.client.post(reverse('register'), data)
+        self.assertIn('username', duplicate.context['form'].errors)

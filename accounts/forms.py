@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, BaseUserCreationForm
 
 
 class LoginForm(AuthenticationForm):
@@ -16,7 +16,7 @@ class LoginForm(AuthenticationForm):
         super().confirm_login_allowed(user)
 
 
-class RegisterForm(UserCreationForm):
+class RegisterForm(BaseUserCreationForm):
     """Registration form, subclassed for form formatting."""
 
     username = forms.CharField(widget=forms.TextInput(attrs={'class': 'form-control'}))
@@ -24,7 +24,7 @@ class RegisterForm(UserCreationForm):
     password1 = forms.CharField(strip=False, widget=forms.PasswordInput(attrs={'class': 'form-control'}))
     password2 = forms.CharField(strip=False, widget=forms.PasswordInput(attrs={'class': 'form-control'}))
 
-    class Meta(UserCreationForm.Meta):
+    class Meta(BaseUserCreationForm.Meta):
         fields = ('username', 'email')
 
     def clean_password1(self):
