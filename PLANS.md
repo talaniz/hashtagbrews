@@ -126,3 +126,5 @@ M1 accepted at 2441211e38c8e85249a45f3c2da8f3178fd39c8c. Its tree matches ac8d63
 The starting Dependabot snapshot contains 142 records across two manifests, including 8 critical and 46 high. Record counts include duplicated requirements. Verify installed versions separately and check default-branch alerts again after merge.
 
 Target Python 3.13, Django 5.2 LTS and PostgreSQL 17. Keep the legacy search service isolated through M2. M3 owns search replacement. Leave existing development databases untouched. Pixel owns merge after matching independent reviews, CI and Devin checks. Stop after M4.
+
+Local M2 verification passed 86 deterministic tests and one headless Chrome workflow. The disposable PostgreSQL 10 → 17 rehearsal and restore to 10 preserved the owner join and one row in each of the four seeded tables. The first restore failed on the public schema. [Verification notes](harness/tests.md#m2-verification) record the recovery. Both Python manifests passed pip-audit after refreshing idna. CI and review results must be checked on the published revision. The legacy Firefox suite is outside the new headless gate.

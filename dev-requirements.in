@@ -1,0 +1,2 @@
+-c requirements.txt
+selenium>=4.55,<5

@@ -1,24 +1,25 @@
-alabaster==0.7.7
-Babel==2.3.4
-certifi==2017.11.5
-chardet==3.0.4
-coverage==4.0.3
-Django==2.0.1
-django-coverage-plugin==1.2.2
-django-debug-toolbar==1.9.1
-django-debug-toolbar-django-info==0.3.0
-django-extensions==1.6.1
-django-registration-redux==2.1
-docutils==0.12
-elasticsearch==5.4.0
-idna==2.6
-imagesize==0.7.1
-Jinja2==2.8
-MarkupSafe==0.23
-psycopg2==2.8.6
-pytz==2017.3
-requests==2.18.4
-selenium==3.8.0
-six==1.10.0
-sqlparse==0.2.4
-urllib3==1.22
+asgiref==3.14.0
+    # via django
+certifi==2026.11.20
+    # via requests
+charset-normalizer==3.5.3
+    # via requests
+django==5.2.20
+    # via -r requirements.in
+elasticsearch==5.5.3
+    # via -r requirements.in
+idna==3.22
+    # via requests
+psycopg==3.3.11
+    # via -r requirements.in
+psycopg-binary==3.3.11
+    # via psycopg
+requests==2.34.2
+    # via -r requirements.in
+sqlparse==0.6.1
+    # via django
+urllib3==2.8.1
+    # via
+    #   -r requirements.in
+    #   elasticsearch
+    #   requests

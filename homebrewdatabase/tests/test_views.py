@@ -5,7 +5,7 @@ from django.template.loader import render_to_string
 from django.test import TestCase
 from django.utils.html import escape
 
-from elasticsearch import Elasticsearch
+from homebrewdatabase.search import search_client
 
 from homebrewdatabase.forms import HopForm, GrainForm, YeastForm
 from homebrewdatabase.models import Hop, Grain, Yeast
@@ -29,7 +29,7 @@ class TestHopsPageView(TestCase):
     """Class for testing hops related views."""
 
     def setUp(self):
-        self.es_client = Elasticsearch()
+        self.es_client = search_client()
         call_command('push_hop_to_index')
 
         self.user = User.objects.create_user(username='testuser', email="user@example.com",
@@ -419,7 +419,7 @@ class TestGrainsPageView(TestCase):
     """
 
     def setUp(self):
-        self.es_client = Elasticsearch()
+        self.es_client = search_client()
         call_command('push_hop_to_index')
 
         self.user = User.objects.create_user(username='testuser',
@@ -772,7 +772,7 @@ class TestYeastPageView(TestCase):
     """
 
     def setUp(self):
-        self.es_client = Elasticsearch()
+        self.es_client = search_client()
         call_command('push_yeast_to_index')
 
         self.user = User.objects.create_user(username='testuser',

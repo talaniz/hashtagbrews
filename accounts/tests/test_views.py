@@ -5,7 +5,7 @@ from django.core.management import call_command
 from django.urls import reverse
 from django.test import TestCase
 
-from elasticsearch import Elasticsearch
+from homebrewdatabase.search import search_client
 
 from accounts.forms import LoginForm, RegisterForm
 
@@ -16,7 +16,7 @@ class TestLoginPage(TestCase):
     """Class for testing the login views."""
 
     def setUp(self):
-        self.es_client = Elasticsearch()
+        self.es_client = search_client()
         call_command('push_hop_to_index')
         call_command('push_grain_to_index')
         call_command('push_yeast_to_index')
@@ -25,7 +25,7 @@ class TestLoginPage(TestCase):
                                              password='testpassword')
 
     def tearDown(self):
-        self.es_client = Elasticsearch()
+        self.es_client = search_client()
         call_command('push_hop_to_index')
         call_command('push_grain_to_index')
         call_command('push_yeast_to_index')
