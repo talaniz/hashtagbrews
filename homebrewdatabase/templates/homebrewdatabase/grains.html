@@ -84,7 +84,7 @@
             </tr>
             {% for grain in grains %}
             <tr>
-                {% if user.is_authenticated %}
+                {% if user.is_authenticated and grain.user_id == user.pk %}
                 <td>
                     <a data-toggle="modal"
                        data-target="#deletegrain"

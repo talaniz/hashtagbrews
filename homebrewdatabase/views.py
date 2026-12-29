@@ -10,6 +10,18 @@ from elasticsearch import Elasticsearch
 es_client = Elasticsearch()
 
 
+def _catalog_rows(entries, model, user):
+    # Search results can outlive a username or ownership change.
+    rows = [dict(hit['_source'], id=int(hit['_id'])) for hit in entries]
+    owned = set()
+    if user.is_authenticated:
+        owned = set(model.objects.filter(
+            user=user, pk__in=[row['id'] for row in rows]).values_list('pk', flat=True))
+    for row in rows:
+        row['user_id'] = user.pk if row['id'] in owned else None
+    return rows
+
+
 def index(request):
     """HashtagBrews main site page view.
             :param request: Django HttpRequest object
@@ -40,8 +52,6 @@ def hops(request):
                  - 'form'
     """
 
-    # hops_list = Hop.objects.all()
-    hops_list = []
     es = Elasticsearch()
     if request.GET.get('query'):
         entries = es.search(index='hop', body={"query": {
@@ -53,12 +63,7 @@ def hops(request):
     else:
         entries = es_client.search(index='hop')['hits']['hits']
 
-    # Add the id to the source field and build the list of entries
-    # Should this be a helper function to use in all 3 views?
-    for entry in entries:
-        entry['_source']['id'] = entry['_id']
-        entry = entry['_source']
-        hops_list.append(entry)
+    hops_list = _catalog_rows(entries, Hop, request.user)
     return render(request, 'homebrewdatabase/hops.html', {'hops': hops_list, 'form': HopForm()})
 
 @login_required()
@@ -162,7 +167,6 @@ def grains(request):
                 - 'hops'
                 - 'form'
     """
-    grains_list = []
     es = Elasticsearch()
     if request.GET.get('query'):
         entries = es.search(index='grain', body={"query": {
@@ -173,10 +177,7 @@ def grains(request):
                                                       }})['hits']['hits']
     else:
         entries = es_client.search(index='grain')['hits']['hits']
-    for entry in entries:
-        entry['_source']['id'] = entry['_id']
-        entry = entry['_source']
-        grains_list.append(entry)
+    grains_list = _catalog_rows(entries, Grain, request.user)
     return render(request, 'homebrewdatabase/grains.html', {'grains': grains_list, 'form': GrainForm()})
 
 @login_required()
@@ -280,7 +281,6 @@ def yeasts(request):
                 - 'form'
     """
 
-    yeasts_list = []
     es = Elasticsearch()
     if request.GET.get('query'):
         entries = es.search(index='yeast',
@@ -294,10 +294,7 @@ def yeasts(request):
     else:
         entries = es_client.search(index='yeast')['hits']['hits']
 
-    for entry in entries:
-        entry['_source']['id'] = entry['_id']
-        entry = entry['_source']
-        yeasts_list.append(entry)
+    yeasts_list = _catalog_rows(entries, Yeast, request.user)
     return render(request, 'homebrewdatabase/yeasts.html', {'yeasts': yeasts_list, 'form': YeastForm()})
 
 

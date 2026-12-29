@@ -112,3 +112,9 @@ GitHub Actions is the sole project CI workflow. The secret scan and Django jobs 
 The owner approved verification of known development credentials as sufficient for M1. Unknown historical copies remain an accepted residual risk. This replaces the earlier request for a blanket retirement attestation. Investigate and rotate any additional active credentials discovered later.
 
 Both running project database logins were rotated after backups. New TCP and Django connections succeeded, with unchanged public table counts. The restarted preview generated a fresh Django signing key. Eight preview routes passed. GitHub Actions uses separate disposable settings. See the [security review](harness/code_review/phase-01-accounts-security.md).
+
+### Devin review follow-up
+
+Coordinate with Pixel for each Hashtag Brews PR. The delivery thread owns triage, fixes and verification. Share the PR and reviewed revision with Pixel, reconcile each finding and record any remaining disagreement. Check comments and unresolved threads after every new review, including after marking ready. A successful Devin status only indicates that analysis completed. Keep changes in draft during fixes, repeat affected reviews and CI and leave merge to the owner.
+
+PR 13 at 57f47e9 had four findings. Regression tests reproduced all four before changes. The revised login and registration forms preserve password whitespace. Inactive login failures use the same message as unknown accounts. Anonymous logout leaves session state intact. Catalogue actions depend on database ownership even when search metadata is stale. Verify the revised head before closing the findings.

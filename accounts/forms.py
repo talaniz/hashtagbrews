@@ -9,7 +9,14 @@ class LoginForm(AuthenticationForm):
     """Login form, subclassed for form formatting."""
 
     username = forms.CharField(widget=forms.TextInput(attrs={'class': 'form-control'}))
-    password = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+    password = forms.CharField(strip=False, widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+
+    def confirm_login_allowed(self, user):
+        if not user.is_active:
+            raise forms.ValidationError(
+                self.error_messages['invalid_login'], code='invalid_login',
+                params={'username': self.username_field.verbose_name})
+        super().confirm_login_allowed(user)
 
 
 class RegisterForm(RegistrationForm):
@@ -17,8 +24,8 @@ class RegisterForm(RegistrationForm):
 
     username = forms.CharField(widget=forms.TextInput(attrs={'class': 'form-control'}))
     email = forms.EmailField(widget=forms.TextInput(attrs={'class': 'form-control'}))
-    password1 = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
-    password2 = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+    password1 = forms.CharField(strip=False, widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+    password2 = forms.CharField(strip=False, widget=forms.PasswordInput(attrs={'class': 'form-control'}))
 
 
 class RecoveryForm(PasswordResetForm):

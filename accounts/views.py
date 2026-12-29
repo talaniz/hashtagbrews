@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.urls import reverse
 from django.http.response import HttpResponseRedirect
@@ -22,6 +23,7 @@ class AccountLogin(LoginView):
 
 
 @require_POST
+@login_required
 def logout(request):
     auth_logout(request)
     return redirect('index')

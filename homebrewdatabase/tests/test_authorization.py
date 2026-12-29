@@ -93,3 +93,26 @@ class IngredientAuthorizationTestCase(TestCase):
                 self.assertEqual(protected.post(path, fields).status_code, 403)
                 self.assertEqual(self.client.post(path, fields).status_code, 404)
                 self.assertTrue(model.objects.filter(pk=record.pk, user=self.owner).exists())
+
+
+class CatalogControls(TestCase):
+    def test_only_owner_sees_actions_even_when_index_is_stale(self):
+        from unittest.mock import patch
+        owner = User.objects.create_user('owner')
+        other = User.objects.create_user('other')
+        self.client.force_login(owner)
+        for label, model, update, delete, fields in INGREDIENTS:
+            with self.subTest(ingredient=label):
+                model.objects.bulk_create([
+                    model(pk=101, user=owner, **fields),
+                    model(pk=102, user=other, **dict(fields, name='Other')),
+                ])
+                hits = [{'_id': str(pk), '_source': {'name': name, 'user': 'owner'}}
+                        for pk, name in [(101, 'Mine'), (102, 'Other')]]
+                with patch('homebrewdatabase.views.es_client.search',
+                           return_value={'hits': {'hits': hits}}):
+                    response = self.client.get(reverse(label + 's_list'))
+                self.assertContains(response, 'Other')
+                for route in [update, delete]:
+                    self.assertContains(response, reverse(route, args=[101]))
+                    self.assertNotContains(response, reverse(route, args=[102]))

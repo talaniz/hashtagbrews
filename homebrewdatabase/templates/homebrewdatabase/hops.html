@@ -84,7 +84,7 @@
             </tr>
             {% for hop in hops %}
             <tr>
-                {% if user.is_authenticated %}
+                {% if user.is_authenticated and hop.user_id == user.pk %}
                 <td>
                     <a data-toggle="modal"
                         data-target="#deletehops"

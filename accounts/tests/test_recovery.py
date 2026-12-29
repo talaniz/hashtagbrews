@@ -61,3 +61,31 @@ class AccountFlows(TestCase):
     def test_recovery_uses_stored_address(self):
         self.client.post(reverse('password_reset'), {'email': self.user.email.upper()})
         self.assertEqual(mail.outbox[0].to, [self.user.email])
+
+    def test_login_preserves_password_spaces(self):
+        password = '  Spaced-porter-302  '
+        self.user.set_password(password)
+        self.user.save()
+        for candidate, status in [(password.strip(), 200), (password, 302)]:
+            response = self.client.post(reverse('login'), {
+                'username': self.user.username, 'password': candidate})
+            self.assertEqual(response.status_code, status)
+
+    def test_login_failure_is_generic(self):
+        User.objects.create_user('inactive', password='original-pass', is_active=False)
+        errors = []
+        for username in ['unknown', 'inactive', self.user.username]:
+            response = self.client.post(reverse('login'), {
+                'username': username, 'password': 'wrong'})
+            self.assertEqual(response.status_code, 200)
+            errors.append(list(response.context['form'].non_field_errors()))
+        self.assertTrue(errors[0])
+        self.assertEqual(errors, [errors[0]] * 3)
+
+    def test_anonymous_logout_preserves_session(self):
+        session = self.client.session
+        session['marker'] = 'retained'
+        session.save()
+        response = self.client.post(reverse('logout'))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.session.get('marker'), 'retained')
