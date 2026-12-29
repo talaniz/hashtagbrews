@@ -147,3 +147,5 @@ Pixel holds delegated merge authority. Codex owns fixes, verification and the fi
 ## M3 implementation checkpoint
 
 Pixel accepted M2 at 28a4328 with all 142 baseline alerts fixed. The [M3 comparison](harness/tests.md#m3-verification) and rollback passed 26/26 cases before retirement. Plain-word search uses deterministic ordering and PostgreSQL as the only data store. No outstanding findings at implementation checkpoint. Confirm all four [criteria](harness/contracts.json), audits, independent reviews, Actions and exact-head Devin clearance. Record findings and validate fixes before [Pixel handoff](harness/state.md). Pixel alone verifies and merges. Await green main CI and Pixel acceptance before M4. **Mandatory stop after verified M4** for the standalone brewing library.
+
+Independent review of c733359 identified P2 unbounded comment vectors and P3 missing pagination after invalid forms. Both reproduced and resolved. Full comments remain stored, with a 16,000-character search prefix. All 95 tests passed. Chrome passed three times after waiting for navigation and result text. Exact-head rechecks and Pixel handoff remain required.

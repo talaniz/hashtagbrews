@@ -44,7 +44,8 @@ class BrowserAcceptance(StaticLiveServerTestCase):
         visible('#query').clear()
         visible('#query').send_keys('citrus')
         visible('#search-submit').click()
-        self.assertIn('Cascade', visible('#list_table').text)
+        wait.until(EC.url_to_be(catalog + '?query=citrus'))
+        wait.until(EC.text_to_be_present_in_element((By.ID, 'list_table'), 'Cascade'))
         if os.environ.get('BROWSER_SCREENSHOT'):
             self.assertTrue(browser.save_screenshot(os.environ['BROWSER_SCREENSHOT']))
         visible('form[action="/accounts/logout/"] button').click()

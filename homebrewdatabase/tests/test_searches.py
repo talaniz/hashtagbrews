@@ -104,3 +104,28 @@ class LegacyParity(TestCase):
                 kind, query, filters, sort, page = json.loads(case)
                 self.assertEqual([row.pk for row in search(query, kind, filters, sort, page)],
                                  expected)
+
+
+class CatalogBoundaries(TestCase):
+    def test_long_comments_preserve_storage_and_other_results(self):
+        owner = User.objects.create_user('brewer')
+        _, model, _, _, fields = INGREDIENTS[0]
+        comments = 'Citrus ' + ' '.join(f'item{i}' for i in range(110000)) + ' distant'
+        long_row = model.objects.create(user=owner, **dict(fields, comments=comments))
+        other = model.objects.create(user=owner, **dict(fields, name='Cascade'))
+        self.assertEqual(list(search('Cascade', 'hop')), [other])
+        self.assertEqual(list(search('Citrus', 'hop')), [long_row])
+        self.assertFalse(search('distant', 'hop'))
+        long_row.refresh_from_db()
+        self.assertEqual(long_row.comments, comments)
+
+    def test_invalid_form_links_return_to_catalogue(self):
+        owner = User.objects.create_user('brewer')
+        self.client.force_login(owner)
+        for kind, model, update, _, fields in INGREDIENTS:
+            rows = model.objects.bulk_create([
+                model(user=owner, **dict(fields, name=f'Harvest {i}')) for i in range(11)
+            ])
+            for route in (reverse('add' + kind + 's'), reverse(update, args=[rows[0].pk])):
+                response = self.client.post(route, {'name': ''})
+                self.assertContains(response, reverse(kind + 's_list') + '?query=&amp;page=2')

@@ -9,10 +9,10 @@ from .models import Hop, Grain, Yeast
 from .search import IngredientSearchService
 
 
-def _catalog(request, kind, form):
+def _catalog(request, kind, form, **validation):
     name = kind + 's'
     query = request.GET.get('query', '')
-    context = {'form': form(), 'query': query}
+    context = {'form': form(), 'query': query, 'catalog_url': reverse(name + '_list'), **validation}
     status = 200
     try:
         page = IngredientSearchService.search(query, kind, page=request.GET.get('page', 1))
@@ -69,9 +69,7 @@ def addhops(request):
             hop.save()
             return redirect('hops_list')
         else:
-            hops_list = IngredientSearchService.search(types='hop')
-            return render(request, 'homebrewdatabase/hops.html', {'hops': hops_list, 'form': HopForm(),
-                                                                  'error_form': add_form})
+            return _catalog(request, 'hop', HopForm, error_form=add_form)
     return render(request, 'homebrewdatabase/addhops.html', {'form': add_form})
 
 
@@ -100,11 +98,7 @@ def updatehops(request, pk):
             success_url = reverse('hops_list')
             return redirect(success_url)
         else:
-            hops_list = IngredientSearchService.search(types='hop')
-            return render(request, 'homebrewdatabase/hops.html', {'hops': hops_list,
-                                                                  'form': HopForm(),
-                                                                  'errors': edit_form.errors
-                                                                  })
+            return _catalog(request, 'hop', HopForm, errors=edit_form.errors)
     hop_form_url = reverse('updatehops', kwargs={'pk': hop_record.id})
     return render(request, 'homebrewdatabase/updatehops.html',
                   {'action': hop_form_url,
@@ -163,9 +157,7 @@ def addgrains(request):
             grain.save()
             return redirect('grains_list')
         else:
-            grains_list = IngredientSearchService.search(types='grain')
-            return render(request, 'homebrewdatabase/grains.html', {'grains': grains_list, 'form': GrainForm(),
-                                                                    'error_form': add_form})
+            return _catalog(request, 'grain', GrainForm, error_form=add_form)
     return render(request, 'homebrewdatabase/addgrains.html', {'form': add_form})
 
 
@@ -194,10 +186,7 @@ def updategrains(request, pk):
             success_url = reverse('grains_list')
             return redirect(success_url)
         else:
-            grains_list = IngredientSearchService.search(types='grain')
-            return render(request, 'homebrewdatabase/grains.html', {'grains': grains_list,
-                                                                    'form': GrainForm(),
-                                                                    'errors': edit_form.errors})
+            return _catalog(request, 'grain', GrainForm, errors=edit_form.errors)
     grain_form_url = reverse('updategrains', kwargs={'pk': grain_record.id})
     return render(request, 'homebrewdatabase/updategrains.html', {
                   'action': grain_form_url,
@@ -257,9 +246,7 @@ def addyeasts(request):
             yeast.save()
             return redirect('yeasts_list')
         else:
-            yeasts_list = IngredientSearchService.search(types='yeast')
-            return render(request, 'homebrewdatabase/yeasts.html', {'yeasts': yeasts_list, 'form': YeastForm(),
-                                                                    'error_form': add_form})
+            return _catalog(request, 'yeast', YeastForm, error_form=add_form)
     return render(request, 'homebrewdatabase/addyeasts.html', {'form': add_form})
 
 
@@ -288,10 +275,7 @@ def updateyeasts(request, pk):
             success_url = reverse('yeasts_list')
             return redirect(success_url)
         else:
-            yeasts_list = IngredientSearchService.search(types='yeast')
-            return render(request, 'homebrewdatabase/yeasts.html', {'yeasts': yeasts_list,
-                                                                   'form': YeastForm(),
-                                                                   'errors': edit_form.errors})
+            return _catalog(request, 'yeast', YeastForm, errors=edit_form.errors)
     yeast_form_url = reverse('updateyeasts', kwargs={'pk': yeast_record.id})
     return render(request, 'homebrewdatabase/updateyeasts.html',
                   {'action': yeast_form_url,

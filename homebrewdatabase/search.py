@@ -5,6 +5,7 @@ from operator import or_
 from django.contrib.postgres.search import SearchQuery, SearchVector
 from django.core.paginator import Paginator
 from django.db.models import Value
+from django.db.models.functions import Left
 
 from .models import Grain, Hop, Yeast
 
@@ -53,7 +54,8 @@ class IngredientSearchService:
                 raise ValueError('Invalid filter field')
             rows = model.objects.filter(**filters)
             if terms:
-                vector = SearchVector('name', 'comments', *fields, config='simple')
+                # Keep even high-cardinality legacy comments below the 1 MiB vector limit.
+                vector = SearchVector('name', Left('comments', 16000), *fields, config='simple')
                 rows = rows.alias(document=vector).filter(document=expression)
             matches[kind] = rows
 
