@@ -23,69 +23,61 @@ class SecurityEndToEndTestCase(LiveServerTestCase):
             user=self.alice, name='E2E Cascade', min_alpha_acid=4.0,
             max_alpha_acid=6.0, country='USA', comments='e2e')
 
-    def _session(self):
-        session = requests.Session()
-        self.addCleanup(session.close)
-        # Keep cookies across requests without reusing a socket the legacy
-        # Django test server may already have closed.
-        session.headers['Connection'] = 'close'
-        return session
+    def _request(self, cookies, method, path, **kwargs):
+        # The Django 2.0.1 server handles one request per socket. Use a
+        # new connection pool for each request and carry only the cookies.
+        response = requests.request(
+            method, self.live_server_url + path, cookies=cookies,
+            allow_redirects=False, timeout=10, **kwargs)
+        cookies.update(response.cookies)
+        return response
 
-    def _login(self, session, username, password, next_url):
-        # Fetch the login page so Django issues the csrftoken cookie, then
-        # submit with that token in the X-CSRFToken header (canonical
-        # requests+Django CSRF pattern).
-        session.get(self.live_server_url + '/accounts/login/')
-        csrftoken = session.cookies.get('csrftoken', '')
-        self.assertTrue(csrftoken, 'csrftoken cookie was not issued by the login page')
-        return session.post(
-            self.live_server_url + '/accounts/login/',
+    def _login(self, cookies, username, password, next_url):
+        page = self._request(cookies, 'GET', '/accounts/login/')
+        self.assertEqual(page.status_code, 200)
+        return self._request(
+            cookies, 'POST', '/accounts/login/',
             data={'username': username, 'password': password, 'next': next_url},
-            headers={'X-CSRFToken': csrftoken},
-            allow_redirects=False)
+            headers={'X-CSRFToken': cookies['csrftoken']})
 
-    def _logout(self, session):
-        session.get(self.live_server_url + '/beerdb/hops/')
-        csrftoken = session.cookies.get('csrftoken', '')
-        return session.post(
-            self.live_server_url + '/accounts/logout/',
-            data={},
-            headers={'X-CSRFToken': csrftoken},
-            allow_redirects=False)
+    def _logout(self, cookies):
+        return self._request(
+            cookies, 'POST', '/accounts/logout/',
+            headers={'X-CSRFToken': cookies['csrftoken']})
 
     def test_walkthrough(self):
         edit_url = '/beerdb/edit/{}/hops/'.format(self.hop.pk)
         delete_url = '/beerdb/delete/{}/hops/'.format(self.hop.pk)
 
         # Anonymous is redirected to login before touching edit/delete.
-        resp = requests.get(self.live_server_url + edit_url, allow_redirects=False)
+        resp = requests.get(self.live_server_url + edit_url, allow_redirects=False, timeout=10)
         self.assertEqual(resp.status_code, 302)
         self.assertIn('/accounts/login/', resp.headers['Location'])
 
-        resp = requests.get(self.live_server_url + delete_url, allow_redirects=False)
+        resp = requests.get(self.live_server_url + delete_url, allow_redirects=False, timeout=10)
         self.assertEqual(resp.status_code, 302)
         self.assertIn('/accounts/login/', resp.headers['Location'])
 
         # GET logout is refused.
-        resp = requests.get(self.live_server_url + '/accounts/logout/', allow_redirects=False)
+        resp = requests.get(self.live_server_url + '/accounts/logout/', allow_redirects=False, timeout=10)
         self.assertEqual(resp.status_code, 405)
 
         # Unsafe next is ignored.
-        s1 = self._session()
+        s1 = requests.cookies.RequestsCookieJar()
         resp = self._login(s1, 'alice', 'alicepass', 'https://evil.example.com/phish')
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(resp.headers['Location'], '/beerdb/')
 
         # Safe internal next is honored.
-        s2 = self._session()
+        s2 = requests.cookies.RequestsCookieJar()
         resp = self._login(s2, 'alice', 'alicepass', '/beerdb/hops/')
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(resp.headers['Location'], '/beerdb/hops/')
 
         # A user cannot edit another user's record (non-enumerating 404).
-        s3 = self._session()
+        s3 = requests.cookies.RequestsCookieJar()
         self.assertEqual(self._login(s3, 'bob', 'bobpass', '').status_code, 302)
-        resp = s3.get(self.live_server_url + edit_url, allow_redirects=False)
+        resp = self._request(s3, 'GET', edit_url)
         self.assertEqual(resp.status_code, 404)
 
         # Logout requires POST and succeeds with a valid CSRF token.

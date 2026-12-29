@@ -18,3 +18,5 @@ Run the README deterministic suite with disposable services after search health 
 ### M1 live HTTP regression
 
 [Run 52621333736](https://github.com/talaniz/hashtagbrews/actions/runs/52621333736) passed 59 ingredient tests but the account walkthrough lost its connection after login before the cross-owner GET. The test now requests a fresh connection per request, preserves session cookies, asserts the second user's login and closes its sessions. No retry or assertion bypass. Verify both suites on GitHub Actions using the updated revision.
+
+[Run 52621751072](https://github.com/talaniz/hashtagbrews/actions/runs/52621751072) reproduced the disconnect despite the close header. Django 2.0.1 advertises HTTP/1.1 but handles one request per socket. The walkthrough now creates a separate Requests pool for each exchange and transfers cookies explicitly. Each call is bounded and the original HTTP assertions remain required.
