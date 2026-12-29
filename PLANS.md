@@ -5,15 +5,52 @@
 | Milestone | Branch | Status | Gate Evidence |
 | --- | --- | --- | --- |
 | M0 Delivery Harness | `codex/phase-00-delivery-harness` | Complete | Merged to `main` at `f7bf1fa`; post-merge CI passed |
-| Post-M0 Governance | `codex/post-m0-governance` | In progress | Documentation-only governance update; human approval required before merge |
-| M1 Security and Accounts | `codex/phase-01-security-accounts` | Blocked by M0 gate | N/A |
-| M2 Django Modernization | `codex/phase-02-django-modernization` | Blocked by M1 gate | N/A |
-| M3 PostgreSQL Search | `codex/phase-03-postgres-search` | Blocked by M2 gate | N/A |
-| M4 Private Recipe MVP | `codex/phase-04-private-recipe-mvp` | Blocked by M3 gate | N/A |
-| M5 Modern HTMX UI | `codex/phase-05-modern-htmx-ui` | Blocked by M4 gate | N/A |
-| M6 Login Hero and Release | `codex/phase-06-auth-hero-release` | Blocked by M5 gate | N/A |
+| Post-M0 Governance | `codex/post-m0-governance` | Merged | [PR 11](https://github.com/talaniz/hashtagbrews/pull/11), [main CI passed](https://github.com/talaniz/hashtagbrews/actions/runs/33221019667) at `35473db` |
+| M0.5 AIDD adoption and baseline | `codex/phase-00-5-aidd-baseline` | In progress | [Verification](harness/tests.md), review pending |
+| M1 Security and accounts | New branch from accepted M0.5 | Pending M0.5 | Assess existing work first |
+| M2 Platform modernization | From accepted M1 | Pending M1 | Runtime and browser coverage |
+| M3 PostgreSQL search | From accepted M2 | Pending M2 | Search parity and rollback |
+| M4 Ingredient inventory | From accepted M3 | Pending M3 | Private stock tracking |
+| **STOP after M4** | Separate Python repository | Requires library design with owner | No application work until checkpoint cleared |
+| M5 Library integration | From accepted M4 | Pending library checkpoint | Versioned dependency |
+| M6 Recipe management | From accepted M5 | Pending M5 | Private recipe workflow |
+| M7 Responsive HTMX UI | From accepted M6 | Pending M6 | Accessible browser flows |
+| M8 MVP release readiness | From accepted M7 | Pending M7 | Release rehearsal |
 
 ## Approved Product Direction
+
+The hybrid MVP lets homebrewers track their own ingredients and build private recipes. This plan supersedes the inventory-only sequencing on local branch `codex/phase-01-inventory-mvp` and the earlier recipe-first order. The database remains a reusable ingredient catalogue. Personal stock is separate from catalogue entries.
+
+### Milestone outcomes and evidence
+
+- **M0.5** Adopt AIDD, reconcile the roadmap and reproduce the deterministic baseline. See [contracts](harness/contracts.json). No application changes.
+- **M1** Inspect `4bb779f` in the second checkout against the accepted base before selectively reusing changes and tests. Verify method, CSRF, ownership and redirect boundaries, session logout, account recovery privacy and the account flows below. Retain sanitized rotation evidence.
+- **M2** Select supported Python, Django and PostgreSQL versions. Rehearse migrations and rollback on disposable data, compare row counts and run dependency checks. Establish headless browser coverage for authentication and ingredient flows before UI redesign. Isolate legacy search compatibility until M3.
+- **M3** Compare both search implementations on fixed queries, filters, ordering and pagination. Demonstrate writes without Elasticsearch, rehearse fallback and remove the old dependency only after parity. Update CI accordingly.
+- **M4** Verify two users can add, adjust and remove their own stock with explicit quantities and units. Test invalid amounts, persistence and cross-account denial. No formulation math.
+- **M5** Pin a released library version. Verify adapter inputs, outputs, unit handling and errors against reference fixtures. Keep formulas out of Django.
+- **M6** Exercise create, save, reopen, duplicate, archive and history with inventory-linked ingredients. Verify isolation between accounts and compare displayed calculations with library results.
+- **M7** Exercise the screens below on mobile and desktop. Capture screenshots and keyboard, focus, contrast, loading and error checks.
+- **M8** Finish the login hero, rehearse deployment, backup restoration and rollback, rerun security and browser checks and record the release decision. Publication requires destination authorization.
+
+### Mandatory library checkpoint
+
+After M4 acceptance, stop Hashtag Brews development and design the standalone library with the owner. Agree on name, public API, licensing and distribution before implementation. Use a separate repository and AIDD lifecycle. Require typed, framework-independent Python, minimal dependencies, explicit units, documented sources, independently verified fixtures with tolerances, semantic versions and pip installation.
+
+| Library milestone | Deliverable |
+| --- | --- |
+| L0 | Project, packaging and test foundation |
+| L1 | Measurements and unit conversions |
+| L2 | Gravity, attenuation and alcohol |
+| L3 | Hop utilization and bitterness |
+| L4 | Beer color |
+| L5 | Mash, efficiency and volumes |
+| L6 | Recipe formulation and scaling |
+| L7 | Validation, documentation and initial release |
+
+Resume at M5 only after recording the accepted library release, installation proof, reference test results and owner confirmation to resume. No library implementation is part of M0.5 through M4.
+
+### Product requirements
 
 - Private recipe-creator MVP: owner-scoped recipes, reusable ingredients, batch and process settings, notes, duplicate/archive/history, and core OG, FG, ABV, IBU, color, and batch-size calculations.
 - PostgreSQL native ingredient search replaces Elasticsearch after staged parity validation. The public contract is `IngredientSearchService.search(query, types, filters, sort, page)`.
@@ -25,20 +62,20 @@
 
 - Start each feature branch from the accepted `main` merge commit of the prior milestone. Do not stack unmerged milestone branches.
 - Each milestone has exactly one end-of-milestone merge gate. The criteria below are evaluated together at that gate; they do not create additional approvals or phase boundaries.
-- Every gate requires a clean worktree, focused diff, targeted tests, applicable security/dependency/secret scans, an independent review record in `harness/code_review/phase-XX.md`, reviewer approval, merge to `main`, and post-merge verification.
+- Every gate requires a clean worktree, focused diff, targeted tests, applicable security/dependency/secret scans, an independent review record under `harness/code_review/` using the role-specific names below, reviewer approval, merge to `main`, and post-merge verification.
 - Review records are append-only. No unaccepted P0/P1 finding may cross a gate; P2/P3 findings need an explicit resolution or approved deferral.
 - Every code-bearing pull request receives independent staff-level code review. Any executable or behavior-affecting change receives security review; tests, scripts, CI, dependencies, configuration, migrations, commands, and executable operational instructions are in scope.
 - Before a milestone gate, an E2E phase review covers the complete phase diff and acceptance evidence. Low-risk work may use the same reviewer for separate code and security passes; complex, security-sensitive, or data-affecting work uses distinct reviewers, and security review remains distinct from E2E phase review.
 - Use append-only records named `phase-XX-<title>-code.md`, with `-security.md` and `-e2e.md` where required. The main task records each finding as resolved, deferred, or cancelled as out of scope; no scope expansion is implicit. P0/P1 blocks the gate. P2/P3 deferrals require explicit gate approval.
 - Documentation/comments-only pull requests are exempt only when no executable or behavior-affecting content is included. Embedded commands, scripts, CI snippets, dependency/configuration changes, or operational instructions require security review.
 - Apply a two-hour default timebox to non-core environment, remote-service, credential, third-party, and flaky-infrastructure blockers. At the limit, stop and report attempts, evidence, impact, options, and a recommendation; extend only with a user decision recorded here or in conversation.
-- GitHub Actions runs migrations and the deterministic Django test suite against PostgreSQL and Elasticsearch on pull requests, pushes to `main`, and manually dispatched bootstrap runs. Legacy Selenium functional tests move to the M2 browser-modernization acceptance suite.
+- GitHub Actions runs migrations and the deterministic Django test suite against PostgreSQL and, until M3 retirement, Elasticsearch on pull requests, pushes to `main`, and manually dispatched bootstrap runs. Legacy Selenium functional tests move to the M2 browser-modernization acceptance suite.
 - Scope exception: credential removal and automated secret scanning were pulled forward from M1 to unblock the M0 remote CI push. Credential rotation remains an external M1 acceptance action and must be evidenced without recording secret material.
 - The native Google Doc planning brief is created only after the M0 gate is accepted, using this file as its source of truth.
 
 ## Deferred Scope
 
-- Public recipe discovery and sharing.
+- Equipment profiles, fermentation monitoring, commerce, public recipe discovery and sharing.
 - Vendor inventory, ordering, and brew-day workflow.
 - Water chemistry, carbonation, and advanced style-fit scoring.
 
