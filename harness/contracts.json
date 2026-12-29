@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "project": {
+    "goal": "Private homebrew inventory and recipe management",
+    "scope": [
+      "Personal inventory, private recipes and account management"
+    ],
+    "boundaries": [
+      "No vendor commerce, social features or in-app formulas"
+    ],
+    "dependencies": [
+      "PostgreSQL",
+      "Standalone calculation library from M5"
+    ],
+    "criteria": [
+      {
+        "id": "P-1",
+        "weight": 50,
+        "outcome": "Only owners can access stock and recipes",
+        "method": "Exercise read and write flows with two accounts",
+        "evidence": "privacy.txt",
+        "artifacts": {
+          "privacy.txt": "test"
+        }
+      },
+      {
+        "id": "P-2",
+        "weight": 50,
+        "outcome": "Saved recipe values match the pinned package",
+        "method": "Reopen a fixture recipe and compare to reference values within documented tolerances",
+        "evidence": "recipe.txt",
+        "artifacts": {
+          "recipe.txt": "test"
+        }
+      }
+    ]
+  },
+  "milestone": {
+    "goal": "M0.5 Adopt AIDD and establish the baseline",
+    "scope": [
+      "Roadmap reconciliation",
+      "Portable contracts and reviewer profiles",
+      "Legacy regression baseline"
+    ],
+    "boundaries": [
+      "No product, dependency or database changes",
+      "No M1 implementation or publication"
+    ],
+    "dependencies": [
+      "Governance merge 35473db",
+      "Python 3.11+ for AIDD",
+      "Python 3.9, PostgreSQL 10 and Elasticsearch 5.6 for legacy tests"
+    ],
+    "criteria": [
+      {
+        "id": "B1",
+        "weight": 30,
+        "outcome": "Hybrid roadmap stops after M4 before M5",
+        "method": "Inspect PLANS.md and README.md against the approved sequence including L0 through L7",
+        "evidence": "roadmap.txt",
+        "artifacts": {
+          "roadmap.txt": "test"
+        }
+      },
+      {
+        "id": "B2",
+        "weight": 30,
+        "outcome": "AIDD recognizes onboarding and validates contracts",
+        "method": "Repeat onboard preview and validate-contracts, parse reviewer TOML",
+        "evidence": "contracts.txt",
+        "artifacts": {
+          "contracts.txt": "test"
+        }
+      },
+      {
+        "id": "B3",
+        "weight": 40,
+        "outcome": "Legacy deterministic suite passes unchanged",
+        "method": "Run both application suites as documented in README after service readiness",
+        "evidence": "baseline.txt",
+        "artifacts": {
+          "baseline.txt": "test"
+        }
+      }
+    ]
+  },
+  "open_questions": [],
+  "decisions": [
+    "Pause after M4 for a separate Python calculations library before M5"
+  ]
+}
