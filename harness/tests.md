@@ -13,4 +13,4 @@ Run the README deterministic suite with disposable services after search health 
 - M1-1 checks anonymous access, non-owner GET and POST, owner operations and missing CSRF across hops, grains and yeast.
 - M1-2 covers registration, Django admin creation, missing login fields, internal redirects, external fallback and POST logout. The live HTTP test uses a real session and CSRF cookie.
 - M1-3 compares unknown, inactive and active responses, delivery failures, stored recipients, password replacement and token reuse. Inspect the login and recovery screens. Only the in-memory email backend was tested. Synchronous mail timing may differ. Deployment requires trusted hosts, HTTPS and working mail delivery.
-- M1-4 needs sanitized owner confirmation. Never copy secret material into a test or report.
+- M1-4 verifies both known database rotations, Django reconnection, the fresh preview signing key and separate CI configuration. See the owner decision in PLANS.md. Never copy secret material into a test or report.

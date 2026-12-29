@@ -99,10 +99,16 @@ The accepted M0.5 tree matches the reviewed revision. Reused the ownership check
 
 GitHub reported eight critical Dependabot records for four advisories across Django and urllib3 (125/123, 99/98, 97/96 and 8/7). No dependency fixes claimed. Prioritize supported versions and recheck alerts in M2. Keep the legacy stack isolated. No production deployment.
 
-M0 recorded old Django signing keys and PostgreSQL credentials in obsolete Travis and local settings. Owner confirmation of retirement or rotation remains required. Never include values in evidence.
+M0 recorded old Django signing keys and PostgreSQL credentials in obsolete Travis and local settings. The approved M1-4 scope below governs verification. Never include values in evidence.
 
 ### Development and CI clarification
 
-The owner confirmed the site never launched in production. Local database password reuse is uncertain. The two running project PostgreSQL containers and one unstarted container had no historical password match in their startup configuration. This does not establish live role retirement. M1-4 stays open.
+The owner confirmed the site never launched in production. Local database password reuse is uncertain. The two running project PostgreSQL containers and one unstarted container had no historical password match in their startup configuration. Startup configuration alone could not establish live role retirement.
 
 GitHub Actions is the sole project CI workflow. The secret scan and Django jobs passed on main at 955b2ab. Removed the empty unreferenced Travis settings module. Repository webhook state is separate from tracked configuration.
+
+### M1-4 owner decision, 2026-12-29
+
+The owner approved verification of known development credentials as sufficient for M1. Unknown historical copies remain an accepted residual risk. This replaces the earlier request for a blanket retirement attestation. Investigate and rotate any additional active credentials discovered later.
+
+Both running project database logins were rotated after backups. New TCP and Django connections succeeded, with unchanged public table counts. The restarted preview generated a fresh Django signing key. Eight preview routes passed. GitHub Actions uses separate disposable settings. See the [security review](harness/code_review/phase-01-accounts-security.md).

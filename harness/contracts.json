@@ -47,7 +47,7 @@
     ],
     "dependencies": [
       "M0.5 accepted at 955b2ab",
-      "Owner confirmation for historical credentials"
+      "Owner-approved development scope for credential verification"
     ],
     "criteria": [
       {
@@ -88,8 +88,8 @@
       {
         "id": "M1-4",
         "weight": 15,
-        "outcome": "Historical credentials retired or rotated",
-        "method": "Inspect sanitized owner attestation covering Django keys and database passwords",
+        "outcome": "Rotate both known development database logins and replace the active preview signing key",
+        "method": "Inspect sanitized rotation and reconnect results, fresh preview key generation, current CI settings and owner acceptance of unknown historical copies as residual risk",
         "evidence": "retirement.txt",
         "artifacts": {
           "retirement.txt": "test"
