@@ -1,6 +1,5 @@
 import requests
 from django.contrib.auth.models import User
-from django.core.management import call_command
 from django.test import LiveServerTestCase
 
 from homebrewdatabase.models import Hop
@@ -10,13 +9,12 @@ class SecurityEndToEndTestCase(LiveServerTestCase):
     """Full-stack walkthrough over a live HTTP server.
 
     Exercises the real URL router, middleware, CSRF protection, and views
-    against a live server backed by PostgreSQL + Elasticsearch, verifying each
+    against a live server backed by PostgreSQL, verifying each
     security fix at the HTTP boundary rather than through the in-process test
     client.
     """
 
     def setUp(self):
-        call_command('push_hop_to_index')
         self.alice = User.objects.create_user(username='alice', password='alicepass')
         self.bob = User.objects.create_user(username='bob', password='bobpass')
         self.hop = Hop.objects.create(

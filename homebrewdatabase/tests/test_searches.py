@@ -1,89 +1,106 @@
-from django.core.management import call_command
 from django.contrib.auth.models import User
 from django.test import TestCase
-from io import StringIO
+from django.urls import reverse
 
-from homebrewdatabase.search import search_client
-from elasticsearch.client import IndicesClient
+from homebrewdatabase.search import IngredientSearchService
+from .test_authorization import INGREDIENTS
 
 
-class TestSearch(TestCase):
+search = IngredientSearchService.search
 
-    def setUp(self):
-        self.es = search_client()
-        self.client = IndicesClient(client=self.es)
-        self.user = User.objects.create_user(username='testuser', email="antonio.alaniz@gmail.com",
-                                             password='testpassword')
 
-    def test_push_hop_to_index_creates_index(self):
-        self.out = StringIO()
-        call_command('push_hop_to_index', stdout=self.out)
-        self.es_hop_index = self.client.get_mapping(index='hop')['hop']['mappings']['hop']['properties']
+class CatalogSearch(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = User.objects.create_user('hiddenusername')
+        for _, model, _, _, fields in INGREDIENTS:
+            model.objects.create(user=cls.owner, **fields)
 
-        self.id_type = self.es_hop_index['id']['type']
-        self.user_type = self.es_hop_index['user']['type']
-        self.name_type = self.es_hop_index['name']['type']
-        self.min_alpha_acid_type = self.es_hop_index['min_alpha_acid']['type']
-        self.max_alpha_acid_type = self.es_hop_index['max_alpha_acid']['type']
-        self.country_type = self.es_hop_index['country']['type']
-        self.comments_type = self.es_hop_index['comments']['type']
+    def test_public_fields(self):
+        for kind, model, _, _, fields in INGREDIENTS:
+            for key in ('name', 'comments', *IngredientSearchService.catalogs[kind][1]):
+                with self.subTest(kind=kind, field=key):
+                    self.assertEqual(list(search(fields[key].upper(), kind)), [model.objects.get()])
+        self.assertFalse(search('hiddenusername'))
+        self.assertFalse(search('Medium', 'yeast'))  # flocculation was never searchable
+        self.assertFalse(search('Amar', 'hop'))
+        self.assertEqual(len(search('clean Reddish missing')), 2)
 
-        self.assertEqual(self.id_type, 'long')
+    def test_exact_filters(self):
+        for kind, model, _, _, fields in INGREDIENTS:
+            for key in IngredientSearchService.catalogs[kind][1]:
+                self.assertEqual(list(search('', [kind], {key: fields[key]})), [model.objects.get()])
+                self.assertFalse(search('', kind, {key: 'missing'}))
 
-        self.assertEqual(self.name_type, 'text')
-        self.assertEqual(self.user_type, 'text')
-        self.assertEqual(self.min_alpha_acid_type, 'double')
-        self.assertEqual(self.max_alpha_acid_type, 'double')
+    def test_mixed_types_and_stable_order(self):
+        for _, model, _, _, fields in INGREDIENTS:
+            model.objects.update(name='Tie')
+        self.assertEqual([row.__class__.__name__ for row in search()], ['Grain', 'Hop', 'Yeast'])
+        self.assertEqual(len(search(types=['hop', 'grain'])), 2)
 
-        self.assertEqual(self.country_type, 'text')
-        self.assertEqual(self.comments_type, 'text')
+    def test_pagination_and_links(self):
+        for kind, model, _, _, fields in INGREDIENTS:
+            model.objects.bulk_create([
+                model(user=self.owner, **dict(fields, name='Harvest ' + str(i if kind == 'yeast' else i // 2)))
+                for i in range(13)
+            ])
+            expected = list(model.objects.filter(name__startswith='Harvest').order_by('-name', 'pk'))
+            self.assertEqual(list(search('Harvest', kind, {}, '-name', 1)), expected[:10])
+            self.assertEqual(list(search('Harvest', kind, {}, '-name', 2)), expected[10:])
+            path = reverse(kind + 's_list')
+            first = self.client.get(path, {'query': 'Harvest'})
+            self.assertContains(first, '?query=Harvest&amp;page=2')
+            self.assertNotContains(first, fields['name'])
+            second = self.client.get(path, {'query': 'Harvest', 'page': '2'})
+            self.assertContains(second, 'Previous')
+            self.assertEqual(len(second.context['page_obj']), 3)
+        self.assertEqual(len(search('Harvest', page=4)), 9)
 
-    def test_push_grain_to_index_creates_index(self):
-        self.out = StringIO()
-        call_command('push_grain_to_index', stdout=self.out)
-        self.es_grain_index = self.client.get_mapping(index='grain')['grain']['mappings']['grain']['properties']
+    def test_invalid_input(self):
+        for args in [dict(types=[]), dict(types='user'), dict(filters={'user__username': 'a'}),
+                     dict(sort='user'), dict(page=False), dict(query='x ' * 21)]:
+            with self.assertRaises(ValueError):
+                search(**args)
+        for data in [{'page': v} for v in ['0', '2', '-1', 'a', '1' * 100]] + [
+                {'query': 'a' * 201}, {'query': '\x00'}]:
+            self.assertContains(self.client.get(reverse('hops_list'), data),
+                                'choose an existing page', status_code=400)
 
-        self.id_type = self.es_grain_index['id']['type']
-        self.user_type = self.es_grain_index['user']['type']
-        self.name_type = self.es_grain_index['name']['type']
-        self.degrees_lovibond_type = self.es_grain_index['degrees_lovibond']['type']
-        self.specific_gravity_type = self.es_grain_index['specific_gravity']['type']
-        self.grain_type = self.es_grain_index['grain_type']['type']
-        self.comments_type = self.es_grain_index['comments']['type']
+    def test_empty_and_literal_input(self):
+        response = self.client.get(reverse('hops_list'), {'query': '<script>"&'})
+        self.assertContains(response, 'No ingredients found')
+        self.assertContains(response, '&lt;script&gt;&quot;&amp;')
 
-        self.assertEqual(self.id_type, 'long')
-        self.assertEqual(self.user_type, 'text')
-        self.assertEqual(self.name_type, 'text')
-        self.assertEqual(self.degrees_lovibond_type, 'double')
-        self.assertEqual(self.specific_gravity_type, 'double')
-        self.assertEqual(self.grain_type, 'text')
-        self.assertEqual(self.comments_type, 'text')
+    def test_writes_are_immediately_visible(self):
+        for kind, model, _, _, fields in INGREDIENTS:
+            row = model.objects.create(user=self.owner, **dict(fields, name='Fresh'))
+            self.assertEqual(list(search('fresh', kind)), [row])
+            row.name = 'Changed'
+            row.save()
+            self.assertFalse(search('fresh', kind))
+            self.assertEqual(list(search('changed', kind)), [row])
+            row.delete()
+            self.assertFalse(search('changed', kind))
 
-    def test_push_yeast_to_index_creates_index(self):
-        self.out = StringIO()
-        call_command('push_yeast_to_index', stdout=self.out)
-        self.es_yeast_index = self.client.get_mapping(index='yeast')['yeast']['mappings']['yeast']['properties']
 
-        self.id_type = self.es_yeast_index['id']['type']
-        self.user_type = self.es_yeast_index['user']['type']
-        self.name_type = self.es_yeast_index['name']['type']
-        self.lab_type = self.es_yeast_index['lab']['type']
-        self.yeast_type_type = self.es_yeast_index['yeast_type']['type']
-        self.yeast_form_type = self.es_yeast_index['yeast_form']['type']
-        self.min_temp_type = self.es_yeast_index['min_temp']['type']
-        self.max_temp_type = self.es_yeast_index['max_temp']['type']
-        self.attenuation_type = self.es_yeast_index['attenuation']['type']
-        self.flocculation_type = self.es_yeast_index['flocculation']['type']
-        self.comments_type = self.es_yeast_index['comments']['type']
+class LegacyParity(TestCase):
+    def test_replay_normalized_m2_hits(self):
+        import json
+        from pathlib import Path
 
-        self.assertEqual(self.id_type, 'long')
-        self.assertEqual(self.user_type, 'text')
-        self.assertEqual(self.name_type, 'text')
-        self.assertEqual(self.lab_type, 'text')
-        self.assertEqual(self.yeast_type_type, 'text')
-        self.assertEqual(self.yeast_form_type, 'text')
-        self.assertEqual(self.min_temp_type, 'integer')
-        self.assertEqual(self.max_temp_type, 'integer')
-        self.assertEqual(self.attenuation_type, 'text')
-        self.assertEqual(self.flocculation_type, 'text')
-        self.assertEqual(self.comments_type, 'text')
+        user = User.objects.create_user('fixture')
+        for _, model, _, _, fields in INGREDIENTS:
+            model.objects.bulk_create([
+                model(pk=i + 1, user=user, **dict(
+                    fields, name=f"{fields['name']} {12-i:02}",
+                    comments='Citrus' if i % 2 else 'Herbal'))
+                for i in range(13)
+            ])
+        baseline = Path(__file__).with_name('catalog_baseline.json')
+        cases = json.loads(baseline.read_text())
+        self.assertEqual(len(cases), 26)
+        for case, expected in cases.items():
+            with self.subTest(case=case):
+                kind, query, filters, sort, page = json.loads(case)
+                self.assertEqual([row.pk for row in search(query, kind, filters, sort, page)],
+                                 expected)

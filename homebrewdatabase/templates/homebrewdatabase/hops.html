@@ -54,12 +54,12 @@
                 <div class="form-group row">
                     <form action="{% url 'hops_list' %}" method="GET">
                         <div class="col-sm-2">
-                            <h4>#Search:</h4>
-                            <input type="text" class="form-control" name="query" id="query">
+                            <label for="query">Search hops</label>
+                            <input type="text" class="form-control" name="query" id="query" maxlength="200" value="{{ query }}">
 
                         </div>
                         <br><br>
-                            <button type="submit" id="submit" class="btn btn-primary">Submit</button>
+                            <button type="submit" id="search-submit" class="btn btn-primary">Search</button>
                             {% if user.is_authenticated %}
                                 <button id="add_hops" type="button" data-toggle="modal" data-target="#addhops" class="btn btn-success">
                             <i class="fa fa-plus-square-o" aria-hidden="true"></i>
@@ -105,5 +105,6 @@
             </tr>
             {% endfor %}
         </table>
+        {% include 'homebrewdatabase/pagination.html' %}
 
         {% endblock %}

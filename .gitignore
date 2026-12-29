@@ -75,4 +75,5 @@ hashtagbrews/__pycache__/*
 static/*
 .ropeproject/
 .venv-m2/
+.venv-m3/
 browser.png

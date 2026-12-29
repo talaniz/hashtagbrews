@@ -1,3 +1,3 @@
-# M2 delivery
+# M3 delivery
 
-Establish M2-1 runtime compatibility first. M2-2 audits the locked dependency sets. M2-3 rehearses migration and recovery on disposable data. M2-4 checks authentication and ingredients in a real browser. All four are required. Preserve prior review history, recheck each changed revision and coordinate the merge with Pixel. See [contracts](contracts.json).
+Capture normalized search cases and verify rollback from the accepted M2 tree before retirement. Replay them against PostgreSQL. Exercise writes, query boundaries, ownership and Chrome without an external search service. Verify the locked environment and Actions. Require all [criteria](contracts.json), independent reviews and exact-head Devin clearance before Pixel verifies and merges. See [state](state.md).

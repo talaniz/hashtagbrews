@@ -1,11 +1,9 @@
 from django.http import HttpRequest
-from django.core.management import call_command
 from django.contrib.auth.models import AnonymousUser, User
 from django.template.loader import render_to_string
 from django.test import TestCase
 from django.utils.html import escape
 
-from homebrewdatabase.search import search_client
 
 from homebrewdatabase.forms import HopForm, GrainForm, YeastForm
 from homebrewdatabase.models import Hop, Grain, Yeast
@@ -29,15 +27,10 @@ class TestHopsPageView(TestCase):
     """Class for testing hops related views."""
 
     def setUp(self):
-        self.es_client = search_client()
-        call_command('push_hop_to_index')
 
         self.user = User.objects.create_user(username='testuser', email="user@example.com",
                                      password='testpassword')
         self.client.login(username='testuser', password='testpassword')
-
-    def tearDown(self):
-        call_command('push_hop_to_index')
 
     def test_can_add_new_hops_and_save_a_POST_request(self):
         """
@@ -66,14 +59,6 @@ class TestHopsPageView(TestCase):
         self.assertEqual(new_hop.max_alpha_acid, 11.00)
         self.assertEqual(new_hop.country, 'USA')
         self.assertEqual(new_hop.comments, 'Good over all aroma and bittering hops')
-
-        es_hop_record = self.es_client.get(index='hop', id=new_hop.id, doc_type='hop')['_source']
-
-        self.assertEqual(es_hop_record['name'], 'Amarillo')
-        self.assertAlmostEqual(es_hop_record['min_alpha_acid'], 8.00)
-        self.assertEqual(es_hop_record['max_alpha_acid'], 11.00)
-        self.assertEqual(es_hop_record['country'], 'USA')
-        self.assertEqual(es_hop_record['comments'], 'Good over all aroma and bittering hops')
 
     def test_add_hops_redirects_after_POST(self):
         """
@@ -105,9 +90,6 @@ class TestHopsPageView(TestCase):
         request.user = AnonymousUser()
         hops(request)
         self.assertEqual(Hop.objects.count(), 0)
-
-        es_hits = self.es_client.search(index='hop')['hits']['total']
-        self.assertEqual(es_hits, 0)
 
     def test_hops_page_displays_all_hops_records(self):
         """
@@ -166,9 +148,6 @@ class TestHopsPageView(TestCase):
 
         self.assertEqual(hop_record[0].name, 'Warrior')
 
-        es_hop_record = self.es_client.search(index='hop', body={"query": {"match": {'name': 'Warrior'}}})['hits']
-        self.assertEqual(es_hop_record['total'], 1)
-
     def test_can_update_hops(self):
         """
         Checks that the '/beerdb/edit/%d/hops/' url can update a hop record with creating an additional record
@@ -204,16 +183,12 @@ class TestHopsPageView(TestCase):
         self.assertEqual(response.status_code, 302)
 
         hop_list = Hop.objects.filter(name='Chinook')
-        es_hop_record = self.es_client.search(index='hop', body={"query": {"match": {'name': 'Chinook'}}})['hits']
 
         self.assertEqual(len(hop_list), 1)
-        self.assertEqual(es_hop_record['total'], 1)
 
         hop_list = Hop.objects.filter(name='Warrior')
-        es_hop_record2 = self.es_client.search(index='hop', body={"query": {"match": {'name': 'Warrior'}}})['hits']
 
         self.assertEqual(len(hop_list), 0)
-        self.assertEqual(es_hop_record2['total'], 0)
 
     def test_delete_hop_record(self):
         """
@@ -236,10 +211,8 @@ class TestHopsPageView(TestCase):
             })
 
         hop_instance = Hop.objects.filter(name='Northern')[0]
-        es_hop_record = self.es_client.get(index='hop', id=hop_instance.id, doc_type='hop')['_source']
 
         self.assertEqual(hop_instance.name, 'Northern')
-        self.assertEqual(es_hop_record['name'], 'Northern')
 
         response = self.client.get('/beerdb/delete/%d/hops/' % hop_instance.id)
 
@@ -250,10 +223,8 @@ class TestHopsPageView(TestCase):
         self.assertEqual(response.status_code, 302)
 
         hop_list = Hop.objects.filter(name='Northern')
-        es_hop_record2 = self.es_client.search(index='hop', body={"query": {"match": {'name': 'Northern'}}})['hits']
 
         self.assertEqual(len(hop_list), 0)
-        self.assertEqual(es_hop_record2['total'], 0)
 
     def test_add_hop_uses_item_form(self):
         """`addhops` should use a `HopForm` instance.
@@ -419,16 +390,11 @@ class TestGrainsPageView(TestCase):
     """
 
     def setUp(self):
-        self.es_client = search_client()
-        call_command('push_hop_to_index')
 
         self.user = User.objects.create_user(username='testuser',
                                              email="user@example.com",
                                              password='testpassword')
         self.client.login(username='testuser', password='testpassword')
-
-    def tearDown(self):
-        call_command('push_hop_to_index')
 
     def test_grains_page_returns_correct_template(self):
         """
@@ -772,16 +738,11 @@ class TestYeastPageView(TestCase):
     """
 
     def setUp(self):
-        self.es_client = search_client()
-        call_command('push_yeast_to_index')
 
         self.user = User.objects.create_user(username='testuser',
                                      email="user@example.com",
                                      password='testpassword')
         self.client.login(username='testuser', password='testpassword')
-
-    def tearDown(self):
-        call_command('push_yeast_to_index')
 
     def test_yeast_page_returns_correct_template(self):
         """
@@ -828,18 +789,6 @@ class TestYeastPageView(TestCase):
         self.assertEqual(new_yeast.flocculation, 'Medium')
         self.assertEqual(new_yeast.comments, 'Well balanced.')
 
-        es_yeast_record = self.es_client.get(index='yeast', id=new_yeast.id, doc_type='yeast')['_source']
-
-        self.assertEqual(es_yeast_record['name'], 'Amarillo')
-        self.assertEqual(es_yeast_record['lab'], 'Wyeast')
-        self.assertEqual(es_yeast_record['yeast_type'], 'Ale')
-        self.assertEqual(es_yeast_record['yeast_form'], 'Liquid')
-        self.assertEqual(es_yeast_record['min_temp'], 60)
-        self.assertEqual(es_yeast_record['max_temp'], 72)
-        self.assertEqual(es_yeast_record['attenuation'], 75)
-        self.assertEqual(es_yeast_record['flocculation'], 'Medium')
-        self.assertEqual(es_yeast_record['comments'], 'Well balanced.')
-
     def test_add_yeasts_redirects_after_POST(self):
         """
         Test to check that accessing the 'addyeasts' url redirects with 302 and a url of '/beerdb/yeasts'
@@ -874,9 +823,6 @@ class TestYeastPageView(TestCase):
         request.user = self.user
         addyeasts(request)
         self.assertEqual(Yeast.objects.count(), 0)
-
-        es_hits = self.es_client.search(index='yeast')['hits']['total']
-        self.assertEqual(es_hits, 0)
 
     def test_yeast_page_displays_all_yeast_records(self):
         """
@@ -943,12 +889,6 @@ class TestYeastPageView(TestCase):
 
         self.assertEqual(yeast_record[0].name, 'WLP002 ENGLISH ALE YEAST')
 
-        es_yeast_record = self.es_client.search(index='yeast',
-                                                body={"query": {
-                                                            "match": {
-                                                                "name": "WLP002 ENGLISH ALE YEAST"}}})['hits']
-        self.assertEqual(es_yeast_record['total'], 1)
-
     def test_add_yeasts_view_uses_yeast_form(self):
         """
         Checks that the 'addyeasts' form is using the YeastForm() in forms.py
@@ -992,23 +932,11 @@ class TestYeastPageView(TestCase):
         self.assertEqual(response.status_code, 302)
 
         yeast_list = Yeast.objects.filter(name='WLP004 IRISH ALE YEAST')
-        es_yeast_record = self.es_client.search(index='yeast',
-                                                body={"query": {
-                                                        "match": {
-                                                            "name": 'WLP004 IRISH ALE YEAST'
-                                                        }}})['hits']
 
         self.assertEqual(len(yeast_list), 1)
-        self.assertEqual(es_yeast_record['total'], 1)
 
         yeast_list = Yeast.objects.filter(name='WLP002 ENGLISH ALE YEAST')
-        es_yeast_record2 = self.es_client.search(index='yeast',
-                                                 body={"query": {
-                                                        "match": {
-                                                            "name": 'ENGLISH'
-                                                        }}})['hits']
         self.assertEqual(len(yeast_list), 0)
-        self.assertEqual(es_yeast_record2['total'], 0)
 
     def test_can_delete_yeasts(self):
         """
@@ -1031,10 +959,8 @@ class TestYeastPageView(TestCase):
                          })
 
         yeast_instance = Yeast.objects.filter(name='WLP002 ENGLISH ALE YEAST')[0]
-        es_yeast_record = self.es_client.get(index='yeast', id=yeast_instance.id, doc_type='yeast')['_source']
 
         self.assertEqual(yeast_instance.name, 'WLP002 ENGLISH ALE YEAST')
-        self.assertEqual(es_yeast_record['name'], 'WLP002 ENGLISH ALE YEAST')
 
         response = self.client.get('/beerdb/delete/%d/yeasts/' % yeast_instance.id)
 
@@ -1043,11 +969,8 @@ class TestYeastPageView(TestCase):
         self.client.post('/beerdb/delete/%d/yeasts/' % yeast_instance.id)
 
         yeast_list = Yeast.objects.filter(name="WLP002 ENGLISH ALE YEAST")
-        es_yeast_record2 = self.es_client.search(index='yeast',
-                                                 body={"query": {"match": {"name": "ENGLISH"}}})['hits']
 
         self.assertEqual(len(yeast_list), 0)
-        self.assertEqual(es_yeast_record2['total'], 0)
 
     def test_blank_input_on_add_yeasts_page_returns_yeasts_list_page_with_errors(self):
         """

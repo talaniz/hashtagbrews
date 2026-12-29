@@ -2,9 +2,6 @@ from django.conf import settings
 from django.urls import reverse
 from django.db import models
 
-from homebrewdatabase.search import search_client
-from elasticsearch.client import IndicesClient
-
 
 class Hop(models.Model):
     """Class representing a hops profile."""
@@ -51,51 +48,6 @@ class Hop(models.Model):
     def get_absolute_url(self):
         return reverse('updatehops', kwargs={'pk': self.id})
 
-    def save(self, *args, **kwargs):
-        es_client = search_client()
-        es_index_client = IndicesClient(client=es_client)
-        super(Hop, self).save(*args, **kwargs)
-        if self.pk is not None:
-            es_client.index(
-                index="hop",
-                doc_type="hop",
-                id=self.pk,
-                body={
-                      'user': self.user.username,
-                      'name': self.name,
-                      'min_alpha_acid': self.min_alpha_acid,
-                      'max_alpha_acid': self.max_alpha_acid,
-                      'country': self.country,
-                      'comments': self.comments
-                      },
-                refresh=True
-            )
-        else:
-            es_client.create(
-                index="hop",
-                doc_type="hop",
-                id=self.pk,
-                body={'user': self.user.username,
-                      'name': self.name,
-                      'min_alpha_acid': self.min_alpha_acid,
-                      'max_alpha_acid': self.max_alpha_acid,
-                      'country': self.country,
-                      'comments': self.comments
-                      },
-                refresh=True
-            )
-
-    def delete(self, *args, **kwargs):
-        es_client = search_client()
-        hop_id = self.pk
-        super(Hop, self).delete(*args, **kwargs)
-        es_client.delete(
-                index="hop",
-                doc_type="hop",
-                id=hop_id,
-                refresh=True
-        )
-
 
 class Grain(models.Model):
     """Class representing the general profile of a malt."""
@@ -122,52 +74,6 @@ class Grain(models.Model):
                                  default=LIQUID_EXTRACT)
 
     comments = models.TextField(default='')
-
-    def save(self, *args, **kwargs):
-        es_client = search_client()
-        es_index_client = IndicesClient(client=es_client)
-        super(Grain, self).save(*args, **kwargs)
-        if self.pk is not None:
-            es_client.index(
-                index="grain",
-                doc_type="grain",
-                id=self.pk,
-                body={
-                    'user': self.user.username,
-                    'name': self.name,
-                    'degrees_lovibond': self.degrees_lovibond,
-                    'specific_gravity': self.specific_gravity,
-                    'grain_type': self.grain_type,
-                    'comments': self.comments
-                    },
-                refresh=True
-            )
-        else:
-            es_client.create(
-                index="grain",
-                doc_type="grain",
-                id=self.pk,
-                body={
-                    'user': self.user.username,
-                    'name': self.name,
-                    'degrees_lovibond': self.degrees_lovibond,
-                    'specific_gravity': self.specific_gravity,
-                    'grain_type': self.grain_type,
-                    'comments': self.comments
-                    },
-                refresh=True
-            )
-
-    def delete(self, *args, **kwargs):
-        es_client = search_client()
-        grain_id = self.pk
-        super(Grain, self).delete(*args, **kwargs)
-        es_client.delete(
-                index="grain",
-                doc_type="grain",
-                id=grain_id,
-                refresh=True
-        )
 
 
 class Yeast(models.Model):
@@ -259,60 +165,6 @@ class Yeast(models.Model):
     attenuation = models.IntegerField()
     flocculation = models.CharField(max_length=15, choices=YEAST_FLOCCULATION_CHOICES, default=MEDIUM)
     comments = models.TextField()
-
-    def save(self, *args, **kwargs):
-        es_client = search_client()
-        es_index_client = IndicesClient(client=es_client)
-        super(Yeast, self).save(*args, **kwargs)
-        if self.pk is not None:
-            es_client.index(
-                index="yeast",
-                doc_type="yeast",
-                id=self.pk,
-                body={
-                    'user': self.user.username,
-                    'name': self.name,
-                    'lab': self.lab,
-                    'yeast_type': self.yeast_type,
-                    'yeast_form': self.yeast_form,
-                    'min_temp': self.min_temp,
-                    'max_temp': self.max_temp,
-                    'attenuation': self.attenuation,
-                    'flocculation': self.flocculation,
-                    'comments': self.comments
-                    },
-                refresh=True
-            )
-        else:
-            es_client.create(
-                index="yeast",
-                doc_type="yeast",
-                id=self.pk,
-                body={
-                    'user': self.user.username,
-                    'name': self.name,
-                    'lab': self.lab,
-                    'yeast_type': self.yeast_type,
-                    'yeast_form': self.yeast_form,
-                    'min_temp': self.min_temp,
-                    'max_temp': self.max_temp,
-                    'attenuation': self.attenuation,
-                    'flocculation': self.flocculation,
-                    'comments': self.comments
-                },
-                refresh=True
-            )
-
-    def delete(self, *args, **kwargs):
-        es_client = search_client()
-        yeast_id = self.pk
-        super(Yeast, self).delete(*args, **kwargs)
-        es_client.delete(
-            index="yeast",
-            doc_type="yeast",
-            id=yeast_id,
-            refresh=True
-        )
 
     def __unicode__(self):
         return self.name

@@ -1,3 +1,4 @@
+from django.core.paginator import EmptyPage
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -5,21 +6,21 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .forms import HopForm, GrainForm, YeastForm
 from .models import Hop, Grain, Yeast
 
-from homebrewdatabase.search import search_client
-
-es_client = search_client()
+from .search import IngredientSearchService
 
 
-def _catalog_rows(entries, model, user):
-    # Search results can outlive a username or ownership change.
-    rows = [dict(hit['_source'], id=int(hit['_id'])) for hit in entries]
-    owned = set()
-    if user.is_authenticated:
-        owned = set(model.objects.filter(
-            user=user, pk__in=[row['id'] for row in rows]).values_list('pk', flat=True))
-    for row in rows:
-        row['user_id'] = user.pk if row['id'] in owned else None
-    return rows
+def _catalog(request, kind, form):
+    name = kind + 's'
+    query = request.GET.get('query', '')
+    context = {'form': form(), 'query': query}
+    status = 200
+    try:
+        page = IngredientSearchService.search(query, kind, page=request.GET.get('page', 1))
+        context.update({name: page, 'page_obj': page})
+    except (EmptyPage, ValueError):
+        context['search_error'] = 'Use up to 20 words and 200 characters, and choose an existing page.'
+        status = 400
+    return render(request, f'homebrewdatabase/{name}.html', context, status=status)
 
 
 def index(request):
@@ -42,29 +43,8 @@ def homebrewmain(request):
 
 
 def hops(request):
-    """
-    Main hops page list
-             :param request: Django HttpRequest object
-             :return: renders 'homebrewdatabase/hops.html';
+    return _catalog(request, 'hop', HopForm)
 
-             * context
-                 - 'hops'
-                 - 'form'
-    """
-
-    es = search_client()
-    if request.GET.get('query'):
-        entries = es.search(index='hop', body={"query": {
-                                                    "query_string": {
-                                                        "fields": ["name", "country", "comments"],
-                                                        "query": request.GET['query']
-                                                                    }
-                                                        }})['hits']['hits']
-    else:
-        entries = es_client.search(index='hop')['hits']['hits']
-
-    hops_list = _catalog_rows(entries, Hop, request.user)
-    return render(request, 'homebrewdatabase/hops.html', {'hops': hops_list, 'form': HopForm()})
 
 @login_required()
 def addhops(request):
@@ -89,8 +69,7 @@ def addhops(request):
             hop.save()
             return redirect('hops_list')
         else:
-            # FIXME: This should use Elasticsearch
-            hops_list = Hop.objects.all()
+            hops_list = IngredientSearchService.search(types='hop')
             return render(request, 'homebrewdatabase/hops.html', {'hops': hops_list, 'form': HopForm(),
                                                                   'error_form': add_form})
     return render(request, 'homebrewdatabase/addhops.html', {'form': add_form})
@@ -121,7 +100,7 @@ def updatehops(request, pk):
             success_url = reverse('hops_list')
             return redirect(success_url)
         else:
-            hops_list = Hop.objects.all()
+            hops_list = IngredientSearchService.search(types='hop')
             return render(request, 'homebrewdatabase/hops.html', {'hops': hops_list,
                                                                   'form': HopForm(),
                                                                   'errors': edit_form.errors
@@ -158,27 +137,8 @@ def deletehops(request, pk):
 
 
 def grains(request):
-    """
-    Main grains page list
-            :param request: Django HttpRequest object
-            :return: renders 'homebrewdatabase/grains.html'
+    return _catalog(request, 'grain', GrainForm)
 
-            * context
-                - 'hops'
-                - 'form'
-    """
-    es = search_client()
-    if request.GET.get('query'):
-        entries = es.search(index='grain', body={"query": {
-                                                      "query_string": {
-                                                           "fields": ["name", "grain_type", "comments"],
-                                                           "query": request.GET['query']
-                                                                      }
-                                                      }})['hits']['hits']
-    else:
-        entries = es_client.search(index='grain')['hits']['hits']
-    grains_list = _catalog_rows(entries, Grain, request.user)
-    return render(request, 'homebrewdatabase/grains.html', {'grains': grains_list, 'form': GrainForm()})
 
 @login_required()
 def addgrains(request):
@@ -203,7 +163,7 @@ def addgrains(request):
             grain.save()
             return redirect('grains_list')
         else:
-            grains_list = Grain.objects.all()
+            grains_list = IngredientSearchService.search(types='grain')
             return render(request, 'homebrewdatabase/grains.html', {'grains': grains_list, 'form': GrainForm(),
                                                                     'error_form': add_form})
     return render(request, 'homebrewdatabase/addgrains.html', {'form': add_form})
@@ -234,7 +194,7 @@ def updategrains(request, pk):
             success_url = reverse('grains_list')
             return redirect(success_url)
         else:
-            grains_list = Grain.objects.all()
+            grains_list = IngredientSearchService.search(types='grain')
             return render(request, 'homebrewdatabase/grains.html', {'grains': grains_list,
                                                                     'form': GrainForm(),
                                                                     'errors': edit_form.errors})
@@ -271,31 +231,7 @@ def deletegrains(request, pk):
 
 
 def yeasts(request):
-    """
-    Main homepage for viewing yeast records
-            :param request: Django HttpRequest object
-            :return: renders 'homebrewdatabase/yeasts.html'
-
-            * context
-                - 'yeasts'
-                - 'form'
-    """
-
-    es = search_client()
-    if request.GET.get('query'):
-        entries = es.search(index='yeast',
-                            body={"query": {
-                                    "query_string": {
-                                            "fields": ["name", "lab", "yeast_type",
-                                                       "yeast_form", "comments"],
-                                            "query": request.GET['query']
-                                                      }
-                                             }})['hits']['hits']
-    else:
-        entries = es_client.search(index='yeast')['hits']['hits']
-
-    yeasts_list = _catalog_rows(entries, Yeast, request.user)
-    return render(request, 'homebrewdatabase/yeasts.html', {'yeasts': yeasts_list, 'form': YeastForm()})
+    return _catalog(request, 'yeast', YeastForm)
 
 
 @login_required()
@@ -321,7 +257,7 @@ def addyeasts(request):
             yeast.save()
             return redirect('yeasts_list')
         else:
-            yeasts_list = Yeast.objects.all()
+            yeasts_list = IngredientSearchService.search(types='yeast')
             return render(request, 'homebrewdatabase/yeasts.html', {'yeasts': yeasts_list, 'form': YeastForm(),
                                                                     'error_form': add_form})
     return render(request, 'homebrewdatabase/addyeasts.html', {'form': add_form})
@@ -352,7 +288,7 @@ def updateyeasts(request, pk):
             success_url = reverse('yeasts_list')
             return redirect(success_url)
         else:
-            yeasts_list = Yeast.objects.all()
+            yeasts_list = IngredientSearchService.search(types='yeast')
             return render(request, 'homebrewdatabase/yeasts.html', {'yeasts': yeasts_list,
                                                                    'form': YeastForm(),
                                                                    'errors': edit_form.errors})

@@ -6,8 +6,6 @@ charset-normalizer==3.5.3
     # via requests
 django==5.2.20
     # via -r requirements.in
-elasticsearch==5.5.3
-    # via -r requirements.in
 idna==3.22
     # via requests
 psycopg==3.3.11
@@ -21,5 +19,4 @@ sqlparse==0.6.1
 urllib3==2.8.1
     # via
     #   -r requirements.in
-    #   elasticsearch
     #   requests

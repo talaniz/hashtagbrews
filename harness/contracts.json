@@ -36,58 +36,56 @@
     ]
   },
   "milestone": {
-    "goal": "M2 supported platform and dependency remediation",
+    "goal": "M3 PostgreSQL search and Elasticsearch retirement",
     "scope": [
-      "Python 3.13, Django 5.2 LTS, PostgreSQL 17",
-      "Dependency audit and CI",
-      "Headless browser coverage"
+      "Ingredient catalogue search",
+      "Database-only writes and CI",
+      "Parity and fallback rehearsal"
     ],
     "boundaries": [
-      "No live database migration or deployment",
-      "Keep search behavior through M3 handoff",
-      "No inventory or brewing formulas"
+      "No live migration",
+      "No inventory or brewing calculations"
     ],
     "dependencies": [
-      "M1 accepted at 2441211",
-      "Isolated PostgreSQL and Elasticsearch services"
+      "M2 accepted at 28a4328",
+      "Disposable PostgreSQL 17"
     ],
     "criteria": [
       {
-        "id": "M2-1",
+        "id": "M3-1",
         "weight": 30,
-        "outcome": "Modern runtime preserves M1 behavior",
-        "method": "Install pinned dependencies and run Django checks and both deterministic suites",
+        "outcome": "Preserve catalogue results",
+        "method": "Replay 26 normalized baseline cases including filters, ordering and pages",
+        "evidence": "parity.txt",
+        "artifacts": {
+          "parity.txt": "test"
+        }
+      },
+      {
+        "id": "M3-2",
+        "weight": 25,
+        "outcome": "Reversible retirement",
+        "method": "Rebuild isolated M2 indexes from PostgreSQL and compare result IDs",
+        "evidence": "rollback.txt",
+        "artifacts": {
+          "rollback.txt": "walkthrough"
+        }
+      },
+      {
+        "id": "M3-3",
+        "weight": 25,
+        "outcome": "Database-only operation",
+        "method": "Check writes, access controls, invalid input and CI without the legacy service",
         "evidence": "tests.txt",
         "artifacts": {
           "tests.txt": "test"
         }
       },
       {
-        "id": "M2-2",
-        "weight": 25,
-        "outcome": "Address vulnerable Python dependencies",
-        "method": "Compare baseline alerts and audit both installed dependency sets, documenting remaining risks",
-        "evidence": "audit.txt",
-        "artifacts": {
-          "audit.txt": "test"
-        }
-      },
-      {
-        "id": "M2-3",
-        "weight": 25,
-        "outcome": "Preserve existing data and demonstrate rollback",
-        "method": "Migrate a disposable legacy database, compare seeded rows and verify a restored backup",
-        "evidence": "migration.txt",
-        "artifacts": {
-          "migration.txt": "test",
-          "migration-walkthrough.txt": "walkthrough"
-        }
-      },
-      {
-        "id": "M2-4",
+        "id": "M3-4",
         "weight": 20,
-        "outcome": "Browser covers account and ingredient flows",
-        "method": "Run headless login, ingredient workflow and logout, inspect screenshot",
+        "outcome": "Usable catalogue search",
+        "method": "Run Chrome login, create, empty and matching searches, logout and inspect screenshot",
         "evidence": "browser.txt",
         "artifacts": {
           "browser.txt": "test",

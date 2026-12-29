@@ -1,11 +1,9 @@
 from unittest import skip
 
 from django.contrib.auth.models import User
-from django.core.management import call_command
 from django.urls import reverse
 from django.test import TestCase
 
-from homebrewdatabase.search import search_client
 
 from accounts.forms import LoginForm, RegisterForm
 
@@ -16,19 +14,9 @@ class TestLoginPage(TestCase):
     """Class for testing the login views."""
 
     def setUp(self):
-        self.es_client = search_client()
-        call_command('push_hop_to_index')
-        call_command('push_grain_to_index')
-        call_command('push_yeast_to_index')
 
         self.user = User.objects.create_user(username='testuser', email="user@example.com",
                                              password='testpassword')
-
-    def tearDown(self):
-        self.es_client = search_client()
-        call_command('push_hop_to_index')
-        call_command('push_grain_to_index')
-        call_command('push_yeast_to_index')
 
     def pre_login_check(self, model):
         """Check that modal links aren't showing in each list view."""

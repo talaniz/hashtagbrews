@@ -1,5 +1,4 @@
 from django.contrib.auth.models import User
-from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -30,10 +29,6 @@ class IngredientAuthorizationTestCase(TestCase):
     """
 
     def setUp(self):
-        # Model .save() indexes into Elasticsearch; ensure the indices exist.
-        call_command('push_hop_to_index')
-        call_command('push_grain_to_index')
-        call_command('push_yeast_to_index')
         self.owner = User.objects.create_user(username='owner', password='owner-pass')
         self.other = User.objects.create_user(username='other', password='other-pass')
 
@@ -96,8 +91,7 @@ class IngredientAuthorizationTestCase(TestCase):
 
 
 class CatalogControls(TestCase):
-    def test_only_owner_sees_actions_even_when_index_is_stale(self):
-        from unittest.mock import patch
+    def test_only_owner_sees_actions(self):
         owner = User.objects.create_user('owner')
         other = User.objects.create_user('other')
         self.client.force_login(owner)
@@ -107,11 +101,7 @@ class CatalogControls(TestCase):
                     model(pk=101, user=owner, **fields),
                     model(pk=102, user=other, **dict(fields, name='Other')),
                 ])
-                hits = [{'_id': str(pk), '_source': {'name': name, 'user': 'owner'}}
-                        for pk, name in [(101, 'Mine'), (102, 'Other')]]
-                with patch('homebrewdatabase.views.es_client.search',
-                           return_value={'hits': {'hits': hits}}):
-                    response = self.client.get(reverse(label + 's_list'))
+                response = self.client.get(reverse(label + 's_list'))
                 self.assertContains(response, 'Other')
                 for route in [update, delete]:
                     self.assertContains(response, reverse(route, args=[101]))
