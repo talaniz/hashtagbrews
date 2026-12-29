@@ -1,6 +1,6 @@
 from django.http import HttpRequest
 from django.core.management import call_command
-from django.contrib.auth.models import User
+from django.contrib.auth.models import AnonymousUser, User
 from django.template.loader import render_to_string
 from django.test import TestCase
 from django.utils.html import escape
@@ -102,6 +102,7 @@ class TestHopsPageView(TestCase):
         """
 
         request = HttpRequest()
+        request.user = AnonymousUser()
         hops(request)
         self.assertEqual(Hop.objects.count(), 0)
 
@@ -132,6 +133,7 @@ class TestHopsPageView(TestCase):
         second_hop.save()
 
         request = HttpRequest()
+        request.user = AnonymousUser()
         response = hops(request)
 
         self.assertIn('Century', response.content.decode())
@@ -399,6 +401,7 @@ class TestHopsPageView(TestCase):
             })
 
         request = HttpRequest()
+        request.user = AnonymousUser()
 
         request.method = 'GET'
         request.GET['query'] = 'Cascade'
@@ -516,6 +519,7 @@ class TestGrainsPageView(TestCase):
                              )
 
         request = HttpRequest()
+        request.user = AnonymousUser()
         response = grains(request)
 
         self.assertIn('Carared', response.content.decode())
@@ -750,6 +754,7 @@ class TestGrainsPageView(TestCase):
             })
 
         request = HttpRequest()
+        request.user = AnonymousUser()
 
         request.method = 'GET'
         request.GET['query'] = 'Amber Dry'
@@ -902,6 +907,7 @@ class TestYeastPageView(TestCase):
                              user=self.user)
 
         request = HttpRequest()
+        request.user = AnonymousUser()
         response = yeasts(request)
 
         self.assertIn('WLP002 ENGLISH ALE YEAST', response.content.decode())
@@ -1140,6 +1146,7 @@ class TestYeastPageView(TestCase):
                   })
 
         request = HttpRequest()
+        request.user = AnonymousUser()
 
         request.method = 'GET'
         request.GET['query'] = 'American'

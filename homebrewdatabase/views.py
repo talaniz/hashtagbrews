@@ -1,6 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import HopForm, GrainForm, YeastForm
 from .models import Hop, Grain, Yeast
@@ -8,6 +8,18 @@ from .models import Hop, Grain, Yeast
 from elasticsearch import Elasticsearch
 
 es_client = Elasticsearch()
+
+
+def _catalog_rows(entries, model, user):
+    # Search results can outlive a username or ownership change.
+    rows = [dict(hit['_source'], id=int(hit['_id'])) for hit in entries]
+    owned = set()
+    if user.is_authenticated:
+        owned = set(model.objects.filter(
+            user=user, pk__in=[row['id'] for row in rows]).values_list('pk', flat=True))
+    for row in rows:
+        row['user_id'] = user.pk if row['id'] in owned else None
+    return rows
 
 
 def index(request):
@@ -40,8 +52,6 @@ def hops(request):
                  - 'form'
     """
 
-    # hops_list = Hop.objects.all()
-    hops_list = []
     es = Elasticsearch()
     if request.GET.get('query'):
         entries = es.search(index='hop', body={"query": {
@@ -53,12 +63,7 @@ def hops(request):
     else:
         entries = es_client.search(index='hop')['hits']['hits']
 
-    # Add the id to the source field and build the list of entries
-    # Should this be a helper function to use in all 3 views?
-    for entry in entries:
-        entry['_source']['id'] = entry['_id']
-        entry = entry['_source']
-        hops_list.append(entry)
+    hops_list = _catalog_rows(entries, Hop, request.user)
     return render(request, 'homebrewdatabase/hops.html', {'hops': hops_list, 'form': HopForm()})
 
 @login_required()
@@ -91,6 +96,7 @@ def addhops(request):
     return render(request, 'homebrewdatabase/addhops.html', {'form': add_form})
 
 
+@login_required
 def updatehops(request, pk):
     """
     Modal form to update a hop record. Shows all form fields.
@@ -106,7 +112,7 @@ def updatehops(request, pk):
         * success_url: 'hops_list'
     """
 
-    hop_record = Hop.objects.filter(pk=pk)[0]
+    hop_record = get_object_or_404(Hop, pk=pk, user=request.user)
     edit_form = HopForm(request.POST or None, instance=hop_record)
 
     if request.method == 'POST':
@@ -127,6 +133,7 @@ def updatehops(request, pk):
                    })
 
 
+@login_required
 def deletehops(request, pk):
     """
     Modal form to delete hop record. Shows hop record name
@@ -137,7 +144,7 @@ def deletehops(request, pk):
             * success_url: 'hops_list'
     """
 
-    hop_record = Hop.objects.filter(pk=pk)[0]
+    hop_record = get_object_or_404(Hop, pk=pk, user=request.user)
 
     if request.method == 'POST':
         hop_record.delete()
@@ -160,7 +167,6 @@ def grains(request):
                 - 'hops'
                 - 'form'
     """
-    grains_list = []
     es = Elasticsearch()
     if request.GET.get('query'):
         entries = es.search(index='grain', body={"query": {
@@ -171,10 +177,7 @@ def grains(request):
                                                       }})['hits']['hits']
     else:
         entries = es_client.search(index='grain')['hits']['hits']
-    for entry in entries:
-        entry['_source']['id'] = entry['_id']
-        entry = entry['_source']
-        grains_list.append(entry)
+    grains_list = _catalog_rows(entries, Grain, request.user)
     return render(request, 'homebrewdatabase/grains.html', {'grains': grains_list, 'form': GrainForm()})
 
 @login_required()
@@ -206,6 +209,7 @@ def addgrains(request):
     return render(request, 'homebrewdatabase/addgrains.html', {'form': add_form})
 
 
+@login_required
 def updategrains(request, pk):
     """
     Modal form to update a grain record. Shows all form fields.
@@ -221,7 +225,7 @@ def updategrains(request, pk):
             * success_url: 'grains_list'
     """
 
-    grain_record = Grain.objects.filter(pk=pk)[0]
+    grain_record = get_object_or_404(Grain, pk=pk, user=request.user)
     edit_form = GrainForm(request.POST or None, instance=grain_record)
 
     if request.method == 'POST':
@@ -241,6 +245,7 @@ def updategrains(request, pk):
                   })
 
 
+@login_required
 def deletegrains(request, pk):
     """
     Modal form to delete grain record. Shows grain record name
@@ -251,7 +256,7 @@ def deletegrains(request, pk):
             * success_url: 'grains_list'
     """
 
-    grain_record = Grain.objects.filter(pk=pk)[0]
+    grain_record = get_object_or_404(Grain, pk=pk, user=request.user)
 
     if request.method == 'POST':
         grain_record.delete()
@@ -276,7 +281,6 @@ def yeasts(request):
                 - 'form'
     """
 
-    yeasts_list = []
     es = Elasticsearch()
     if request.GET.get('query'):
         entries = es.search(index='yeast',
@@ -290,10 +294,7 @@ def yeasts(request):
     else:
         entries = es_client.search(index='yeast')['hits']['hits']
 
-    for entry in entries:
-        entry['_source']['id'] = entry['_id']
-        entry = entry['_source']
-        yeasts_list.append(entry)
+    yeasts_list = _catalog_rows(entries, Yeast, request.user)
     return render(request, 'homebrewdatabase/yeasts.html', {'yeasts': yeasts_list, 'form': YeastForm()})
 
 
@@ -326,6 +327,7 @@ def addyeasts(request):
     return render(request, 'homebrewdatabase/addyeasts.html', {'form': add_form})
 
 
+@login_required
 def updateyeasts(request, pk):
     """
     Modal form to update a yeast record. Shows all form fields.
@@ -341,7 +343,7 @@ def updateyeasts(request, pk):
             * success_url: 'yeasts_list'
     """
 
-    yeast_record = Yeast.objects.filter(pk=pk)[0]
+    yeast_record = get_object_or_404(Yeast, pk=pk, user=request.user)
     edit_form = YeastForm(request.POST or None, instance=yeast_record)
 
     if request.method == 'POST':
@@ -361,6 +363,7 @@ def updateyeasts(request, pk):
                    })
 
 
+@login_required
 def deleteyeasts(request, pk):
     """
     Modal form to delete yeast record. Shows yeast record name
@@ -371,7 +374,7 @@ def deleteyeasts(request, pk):
             * success_url: 'yeasts_list'
     """
 
-    yeast_record = Yeast.objects.filter(pk=pk)[0]
+    yeast_record = get_object_or_404(Yeast, pk=pk, user=request.user)
 
     if request.method == 'POST':
         yeast_record.delete()

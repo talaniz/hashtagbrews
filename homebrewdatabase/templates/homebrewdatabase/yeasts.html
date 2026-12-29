@@ -85,7 +85,7 @@
                     </tr>
                     {% for yeast in yeasts %}
                     <tr>
-                        {% if user.is_authenticated %}
+                        {% if user.is_authenticated and yeast.user_id == user.pk %}
                         <td><a data-toggle="modal"
                                data-target="#deleteyeasts"
                                href="{% url 'deleteyeasts' pk=yeast.id %}">Delete</a></td>
