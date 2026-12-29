@@ -5,6 +5,10 @@ Hashtag Brews
 
 Hashtag Brews currently provides a Django ingredient catalogue. The [MVP roadmap](PLANS.md) adds personal inventory and private recipes, with a separate Python calculation library planned after M4.
 
+## Continuous integration
+
+[GitHub Actions](https://github.com/talaniz/hashtagbrews/actions/workflows/tests.yml) runs on pull requests, pushes to `main` and manual dispatch. The [workflow](.github/workflows/tests.yml) runs Gitleaks, applies migrations and tests the ingredient and account apps against disposable PostgreSQL and Elasticsearch services. It does not use a developer database. Browser tests remain separate until M2.
+
 ## Local Test Setup
 
 The legacy Django 2.0 stack runs locally with Python 3.9 and requires
