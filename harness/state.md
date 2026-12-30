@@ -1,12 +1,20 @@
-# Hashtag Brews · M2 in review
+# Hashtag Brews · M3 in review
 
-Snapshot on 2026-12-29. M1 accepted at `2441211`. Branch `codex/m2-platform-modernization` opened [PR #14](https://github.com/talaniz/hashtagbrews/pull/14) from that base. At `5dbc261628c4070378f40e859e3acc8858724353` the PR was draft, unmerged and awaiting final review. [CI](https://github.com/talaniz/hashtagbrews/actions/runs/52636172427) and independent staff, security, milestone and E2E reviews passed for that commit.
+Pixel accepted [M2](https://github.com/talaniz/hashtagbrews/pull/14) at 28a4328 after [main CI](https://github.com/talaniz/hashtagbrews/actions/runs/52637448317). All 142 baseline alerts fixed, none dismissed. M2 review findings closed.
+
+[Draft PR 15](https://github.com/talaniz/hashtagbrews/pull/15) on `codex/m3-postgresql-search` starts there. All 26 normalized parity and rollback cases matched before retirement. No schema or live data changes. See [verification](tests.md#m3-verification).
+
+## Implementation checkpoint at 5af34a9
+
+- M3-1 and M3-2 passed fixed-case replay and isolated fallback. M3-3 and M3-4 passed 95 deterministic tests, clean dependency audits and three consecutive Chrome runs without Elasticsearch.
+- P2 oversized comment vectors and P3 invalid-form navigation were reproduced, fixed and reviewed. Full text remains stored and visible. Search uses the first 16,000 comment characters. No unresolved findings at this checkpoint. See [review history](code_review/).
 
 ## Remaining acceptance work
 
-- M2-1 and M2-2. Repeat final CI, 89 deterministic tests, Python dependency audit and secret scan. Reconcile 142 baseline Dependabot records after merge.
-- M2-3 and M2-4. Preserve verified disposable upgrade and rollback evidence, confirm the profile migration regression, repeat the Chrome workflow and verify its screenshot and the offline report.
-- Three Devin threads were still open at this snapshot. Legacy profile deletion, case-distinct registration and loopback proxy isolation were fixed and tested in 5dbc261. No outstanding Codex findings. See [the linked findings](../PLANS.md#m2-review-checkpoint). Check the live PR for later resolutions and new findings.
-- Require staff, security, milestone, E2E, CI and Devin results on the same final SHA, resolve all outstanding findings and send the verified report to [Pixel](https://delightful-devrel.slack.com/archives/C0CV50AQW2Z/p1798076855985539). Pixel alone handles the delegated merge. Codex must not merge. Verify main CI and M2 acceptance before M3.
+Confirm final CI including secret scan, offline report, independent staff, security, milestone, E2E and Devin disposition on the exact PR head. Revalidate after changes, check live PR threads and send evidence in [Slack](https://delightful-devrel.slack.com/archives/C0CV50AQW2Z/p1798076855985539). Pixel alone verifies and merges. Codex must not merge. Require successful main CI and Pixel acceptance before M4.
 
-**Mandatory stop after M4.** Pause application delivery for the separate Python brewing library. No M5 or calculation implementation until the owner clears the [library checkpoint](../PLANS.md#mandatory-library-checkpoint). See [contracts](contracts.json) and [verification](tests.md#m2-verification).
+**Mandatory stop after verified M4.** Await the separate Python brewing library checkpoint before M5 or any calculation work.
+
+## Follow-up after 93d9043
+
+All four reviewers approved 93d9043 and CI passed. One [Devin finding](https://github.com/talaniz/hashtagbrews/pull/15#discussion_r5092591956) remained open at the draft checkpoint. Invalid edits dropped search context. The regression failed for all three catalogues, then passed with the fix. Verify live resolution, exact-head reviews and CI before Pixel handoff. The M4 stop remains mandatory.

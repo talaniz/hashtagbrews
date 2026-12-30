@@ -1,6 +1,5 @@
 from django.contrib.auth.models import User
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
-from django.core.management import call_command
 
 from selenium import webdriver
 from selenium.webdriver.support.ui import WebDriverWait
@@ -22,10 +21,6 @@ class FunctionalTest(StaticLiveServerTestCase):
         self.user = User.objects.create_user(username='john75', email="john@example.com",
                                              password='sally75')
 
-        call_command('push_hop_to_index')
-        call_command('push_grain_to_index')
-        call_command('push_yeast_to_index')
-
         self.browser = webdriver.Firefox()
         self.browser.set_window_size(1750, 1000)
         self.browser.find_element_by_id = self.find_visible_element_by_id
@@ -35,10 +30,6 @@ class FunctionalTest(StaticLiveServerTestCase):
         Basic tear down setup method
                 :return: none
         """
-
-        call_command('push_hop_to_index')
-        call_command('push_grain_to_index')
-        call_command('push_yeast_to_index')
 
         self.browser.refresh()
         self.browser.quit()

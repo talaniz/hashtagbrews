@@ -33,3 +33,19 @@ Run the README deterministic suite with disposable services after search health 
 The first restored data set had no legacy registration profile. Adding a synthetic profile reproduced the blocked user deletion. Apply, reverse and reapply the accounts migration on the restored scratch copy. Delete the synthetic account through the Django ORM and confirm both the profile and supervised child disappear while the seeded owner remains. Fresh installations have neither legacy table. The PostgreSQL regression creates both relations inside a rolled-back transaction.
 
 Check case-distinct signup and exact duplicate rejection. Check that search transport ignores environment proxy settings. Both focused regressions failed before correction and passed afterward.
+
+## M3 verification
+
+Use [the isolated PostgreSQL setup](../README.md#local-tests). The deterministic suite replays [26 captured cases](../homebrewdatabase/tests/catalog_baseline.json) using the 39 synthetic records defined in LegacyParity. Each key gives type, query, exact filters, order and page. Values are ordered primary keys. Empty searches, absent terms, comments, names, type-specific fields, both sort directions and a second page are covered. CatalogSearch also checks same-name ties, mixed types, immediate CRUD visibility, invalid inputs, escaped output and links. CatalogControls verifies ownership. Chrome logs in, creates Cascade, searches for an absent word then a comment, logs out and checks public visibility.
+
+### Comparison and boundaries
+
+Before retiring the dependency, the isolated M2 client queried Elasticsearch 5.6.16 on loopback port 59200 using the original views' query_string fields and all 13 hits per type as the maximum fixture population. Applied exact filters, name order and ten-row pages to the complete hit sets in the comparison harness because M2 exposed only the default first ten results. PostgreSQL 17 returned identical ordered IDs in 26/26 cases. An early probe included yeast flocculation by mistake. Excluding it to match the M2 view corrected the comparison. The regression suite verifies that exclusion.
+
+IngredientSearchService.search accepts plain words (up to 200 characters and 20 whitespace-separated terms) with OR semantics across terms, using PostgreSQL simple full-text configuration. Search includes the first 16,000 characters of comments to bound vector size. The full text remains stored and visible. This is fixed-case parity. Tokenization of punctuation, advanced Elasticsearch operators and relevance order are outside it. The default order is name, then type and primary key. Service callers can select hop, grain or yeast, filter on country, grain_type or lab/yeast_type/yeast_form respectively, and reverse name order. Catalogue pages expose query and page. No schema changes. Measure larger catalogues before adding indexes since vectors are computed at query time.
+
+### Fallback rehearsal
+
+Keep writes paused for a real cutover or rollback and preserve a database backup. Return to the accepted M2 tree at 28a4328 with its pinned environment and an isolated empty legacy search instance. Keep it private. The three old push commands recreate mappings destructively, so only target new, empty indexes. Reindex every current PostgreSQL row by type and primary key, using the M2 save-hook document fields and current username. Refresh indexes, compare counts and rerun the matrix before serving traffic. Never restore stale search data over PostgreSQL.
+
+Rehearsed on the disposable 39-row PostgreSQL database with the archived M2 tree and disposable indexes only. Recreated mappings, repopulated all documents from PostgreSQL and repeated the comparison. Baseline, comparison and fallback files were byte-identical (SHA-256 91d1ae6f81c2b710e1168ec503afacb52f9c20258091ba21a14f19aae518b769). Removed the isolated search container before running the replacement suite. No production rollout or rollback was performed.

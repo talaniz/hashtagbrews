@@ -14,5 +14,3 @@ DATABASES = {
         'PORT': os.environ.get('DB_PORT', '55432'),
     }
 }
-
-SEARCH_PORT = int(os.environ.get('TEST_SEARCH_PORT', '59200'))

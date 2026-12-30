@@ -1,5 +1,4 @@
 from django.contrib.auth.models import User
-from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -31,7 +30,6 @@ class LogoutMethodTestCase(TestCase):
     """Logout is a state-changing action and must not happen on a GET."""
 
     def setUp(self):
-        call_command('push_hop_to_index')
         self.user = User.objects.create_user(username='testuser', password='testpassword')
 
     def test_logout_requires_post(self):

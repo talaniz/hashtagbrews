@@ -3,7 +3,6 @@ import os
 
 from django.contrib.auth.models import User
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
-from django.core.management import call_command
 from django.urls import reverse
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -15,7 +14,6 @@ from homebrewdatabase.models import Hop
 
 class BrowserAcceptance(StaticLiveServerTestCase):
     def test_login_add_hop_and_logout(self):
-        call_command('push_hop_to_index')
         user = User.objects.create_user('brewer', password='Test-only porter 42')
         options = webdriver.ChromeOptions()
         options.add_argument('--headless')
@@ -40,8 +38,14 @@ class BrowserAcceptance(StaticLiveServerTestCase):
         visible('#addhops button[type=submit]').click()
         wait.until(EC.text_to_be_present_in_element((By.ID, 'list_table'), 'Cascade'))
         self.assertTrue(Hop.objects.filter(name='Cascade', user=user).exists())
-        browser.refresh()
-        self.assertIn('Cascade', visible('#list_table').text)
+        visible('#query').send_keys('absent')
+        visible('#search-submit').click()
+        self.assertIn('No ingredients found', visible('[role=status]').text)
+        visible('#query').clear()
+        visible('#query').send_keys('citrus')
+        visible('#search-submit').click()
+        wait.until(EC.url_to_be(catalog + '?query=citrus'))
+        wait.until(EC.text_to_be_present_in_element((By.ID, 'list_table'), 'Cascade'))
         if os.environ.get('BROWSER_SCREENSHOT'):
             self.assertTrue(browser.save_screenshot(os.environ['BROWSER_SCREENSHOT']))
         visible('form[action="/accounts/logout/"] button').click()
