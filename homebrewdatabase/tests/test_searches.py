@@ -129,3 +129,27 @@ class CatalogBoundaries(TestCase):
             for route in (reverse('add' + kind + 's'), reverse(update, args=[rows[0].pk])):
                 response = self.client.post(route, {'name': ''})
                 self.assertContains(response, reverse(kind + 's_list') + '?query=&amp;page=2')
+
+    def test_invalid_edit_preserves_filtered_page_and_retry_link(self):
+        from django.utils.html import escape
+
+        owner = User.objects.create_user('brewer')
+        self.client.force_login(owner)
+        for kind, model, update, _, fields in INGREDIENTS:
+            with self.subTest(kind=kind):
+                model.objects.create(user=owner, **dict(fields, name='Excluded'))
+                rows = model.objects.bulk_create([
+                    model(user=owner, **dict(fields, name=f'Harvest {i:02}')) for i in range(11)
+                ])
+                params = {'query': 'Harvest &', 'page': '2'}
+                catalog = self.client.get(reverse(kind + 's_list'), params)
+                edit = reverse(update, args=[rows[-1].pk], query=params)
+                link = f'href="{escape(edit)}"'
+                self.assertContains(catalog, link)
+                modal = self.client.get(edit)
+                self.assertContains(modal, f'action="{escape(edit)}"')
+                failed = self.client.post(edit, {'name': ''})
+                self.assertContains(failed, 'validation_errors')
+                self.assertContains(failed, link)
+                self.assertEqual(list(failed.context['page_obj']), [rows[-1]])
+                self.assertEqual(failed.context['query'], params['query'])

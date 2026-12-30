@@ -92,7 +92,7 @@
                         <td><a id="{{ yeast.name }}"
                                data-toggle="modal"
                                data-target="#updateyeasts"
-                               href="{% url 'updateyeasts' pk=yeast.id %}">{{ yeast.name }}</a></td>
+                               href="{% url 'updateyeasts' pk=yeast.id %}{{ edit_suffix }}">{{ yeast.name }}</a></td>
                         {% else %}
                         <td></td>
                         <td>{{ yeast.name }}</td>

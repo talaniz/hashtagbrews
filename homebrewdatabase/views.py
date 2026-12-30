@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.core.paginator import EmptyPage
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
@@ -9,10 +11,17 @@ from .models import Hop, Grain, Yeast
 from .search import IngredientSearchService
 
 
+def _catalog_params(request):
+    return {key: request.GET[key] for key in ('query', 'page') if key in request.GET}
+
+
 def _catalog(request, kind, form, **validation):
     name = kind + 's'
     query = request.GET.get('query', '')
     context = {'form': form(), 'query': query, 'catalog_url': reverse(name + '_list'), **validation}
+    params = _catalog_params(request)
+    if params:
+        context['edit_suffix'] = '?' + urlencode(params)
     status = 200
     try:
         page = IngredientSearchService.search(query, kind, page=request.GET.get('page', 1))
@@ -99,7 +108,7 @@ def updatehops(request, pk):
             return redirect(success_url)
         else:
             return _catalog(request, 'hop', HopForm, errors=edit_form.errors)
-    hop_form_url = reverse('updatehops', kwargs={'pk': hop_record.id})
+    hop_form_url = reverse('updatehops', args=[hop_record.id], query=_catalog_params(request))
     return render(request, 'homebrewdatabase/updatehops.html',
                   {'action': hop_form_url,
                    'form': edit_form
@@ -187,7 +196,7 @@ def updategrains(request, pk):
             return redirect(success_url)
         else:
             return _catalog(request, 'grain', GrainForm, errors=edit_form.errors)
-    grain_form_url = reverse('updategrains', kwargs={'pk': grain_record.id})
+    grain_form_url = reverse('updategrains', args=[grain_record.id], query=_catalog_params(request))
     return render(request, 'homebrewdatabase/updategrains.html', {
                   'action': grain_form_url,
                   'form': edit_form
@@ -276,7 +285,7 @@ def updateyeasts(request, pk):
             return redirect(success_url)
         else:
             return _catalog(request, 'yeast', YeastForm, errors=edit_form.errors)
-    yeast_form_url = reverse('updateyeasts', kwargs={'pk': yeast_record.id})
+    yeast_form_url = reverse('updateyeasts', args=[yeast_record.id], query=_catalog_params(request))
     return render(request, 'homebrewdatabase/updateyeasts.html',
                   {'action': yeast_form_url,
                    'form': edit_form

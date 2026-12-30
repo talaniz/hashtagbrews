@@ -95,7 +95,7 @@
                     <a id="{{ grain.name }}"
                        data-toggle="modal"
                        data-target="#updategrain"
-                       href="{% url 'updategrains' pk=grain.id %}">
+                       href="{% url 'updategrains' pk=grain.id %}{{ edit_suffix }}">
                     {{ grain.name }}
                     </a>
                 </td>
