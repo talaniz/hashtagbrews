@@ -36,60 +36,63 @@
     ]
   },
   "milestone": {
-    "goal": "M3 PostgreSQL search and Elasticsearch retirement",
+    "goal": "M4 private ingredient inventory",
     "scope": [
-      "Ingredient catalogue search",
-      "Database-only writes and CI",
-      "Parity and fallback rehearsal"
+      "Personal stock from hops, grains and yeast",
+      "Name search, type filter, responsive UI"
     ],
     "boundaries": [
-      "No live migration",
-      "No inventory or brewing calculations"
+      "No recipes, formulations, commerce, library work, redesign or live data changes",
+      "Stop after verified M4"
     ],
     "dependencies": [
-      "M2 accepted at 28a4328",
-      "Disposable PostgreSQL 17"
+      "M3 accepted at 1980432",
+      "PostgreSQL 17 and Django 5.2"
     ],
     "criteria": [
       {
-        "id": "M3-1",
+        "id": "M4-1",
         "weight": 30,
-        "outcome": "Preserve catalogue results",
-        "method": "Replay 26 normalized baseline cases including filters, ordering and pages",
-        "evidence": "parity.txt",
+        "outcome": "Manage private stock across sessions",
+        "method": "Create each type, set a new balance, log out and back in, verify stored values and remove",
+        "evidence": "persistence.txt",
         "artifacts": {
-          "parity.txt": "test"
+          "persistence.txt": "test",
+          "backend.txt": "walkthrough"
         }
       },
       {
-        "id": "M3-2",
+        "id": "M4-2",
         "weight": 25,
-        "outcome": "Reversible retirement",
-        "method": "Rebuild isolated M2 indexes from PostgreSQL and compare result IDs",
-        "evidence": "rollback.txt",
+        "outcome": "Preserve catalogue and quantity integrity",
+        "method": "Exercise zero, duplicates, precision, units, invalid values and migration reversal",
+        "evidence": "integrity.txt",
         "artifacts": {
-          "rollback.txt": "walkthrough"
+          "integrity.txt": "test",
+          "migration.txt": "walkthrough"
         }
       },
       {
-        "id": "M3-3",
+        "id": "M4-3",
         "weight": 25,
-        "outcome": "Database-only operation",
-        "method": "Check writes, access controls, invalid input and CI without the legacy service",
-        "evidence": "tests.txt",
+        "outcome": "Isolate stock by authenticated owner",
+        "method": "Two accounts and anonymous direct requests, POST and CSRF enforcement",
+        "evidence": "privacy.txt",
         "artifacts": {
-          "tests.txt": "test"
+          "privacy.txt": "test"
         }
       },
       {
-        "id": "M3-4",
+        "id": "M4-4",
         "weight": 20,
-        "outcome": "Usable catalogue search",
-        "method": "Run Chrome login, create, empty and matching searches, logout and inspect screenshot",
+        "outcome": "Find and manage stock on desktop and mobile",
+        "method": "Real Chrome add, name and type filtering, errors, edit, persistence, remove and empty states",
         "evidence": "browser.txt",
         "artifacts": {
           "browser.txt": "test",
-          "browser.png": "screenshot"
+          "desktop.png": "screenshot",
+          "mobile.png": "screenshot",
+          "flow.webm": "video"
         }
       }
     ]

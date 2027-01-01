@@ -9,9 +9,9 @@
 | M0.5 AIDD adoption and baseline | `codex/phase-00-5-aidd-baseline` | Complete | [PR 12](https://github.com/talaniz/hashtagbrews/pull/12), [main CI passed](https://github.com/talaniz/hashtagbrews/actions/runs/52617732090) at 955b2ab |
 | M1 Security and accounts | `codex/m1-security-accounts` | Complete | [PR 13](https://github.com/talaniz/hashtagbrews/pull/13), [main CI](https://github.com/talaniz/hashtagbrews/actions/runs/52630226855) passed at 2441211 |
 | M2 Platform modernization | `codex/m2-platform-modernization` | Complete | [PR #14](https://github.com/talaniz/hashtagbrews/pull/14) · [main CI](https://github.com/talaniz/hashtagbrews/actions/runs/52637448317) at 28a4328 |
-| M3 PostgreSQL search | `codex/m3-postgresql-search` | [PR 15](https://github.com/talaniz/hashtagbrews/pull/15) in review | [Search parity and rollback](harness/tests.md#m3-verification) |
-| M4 Ingredient inventory | From accepted M3 | Pending M3 | Private stock tracking |
-| **STOP after M4** | Separate Python repository | Requires library design with owner | No application work until checkpoint cleared |
+| M3 PostgreSQL search | `codex/m3-postgresql-search` | Complete · [PR 15](https://github.com/talaniz/hashtagbrews/pull/15) · [main CI](https://github.com/talaniz/hashtagbrews/actions/runs/52642543835) | [Search parity and rollback](harness/tests.md#m3-verification) |
+| M4 Ingredient inventory | `codex/m4-ingredient-inventory` | In progress | Private stock tracking |
+| **STOP after M4** | Separate Python repository | Existing wortmath project, owner checkpoint required | No application work until checkpoint cleared |
 | M5 Library integration | From accepted M4 | Pending library checkpoint | Versioned dependency |
 | M6 Recipe management | From accepted M5 | Pending M5 | Private recipe workflow |
 | M7 Responsive HTMX UI | From accepted M6 | Pending M6 | Accessible browser flows |
@@ -153,3 +153,7 @@ Independent review of c733359 identified P2 unbounded comment vectors and P3 mis
 ### M3 Devin follow-up
 
 At 93d9043 all four independent reviews and [CI](https://github.com/talaniz/hashtagbrews/actions/runs/52640995922) passed. [Devin found lost search context](https://github.com/talaniz/hashtagbrews/pull/15#discussion_r5092591956) on invalid edits. Returned to draft. Reproduced on all three catalogues and preserved query and page through modal links, POST actions and retry links. Repeat exact-head reviews, Actions and Devin verification. Merge remains with Pixel.
+
+## M4 delivery
+
+[Pixel accepted M3](https://delightful-devrel.slack.com/archives/C0CV50AQW2Z/p1798589592794999) at 19804323abd8e74c94346224512d66c3884a7fb8. Devin's edit finding was resolved and PR 15 merged. See [M4 contract](harness/contracts.json), [decisions](harness/build_plan.md) and [verification](harness/tests.md#m4-verification). All four criteria are mandatory. Pixel verifies the exact reviewed head and alone merges. Confirm main CI, acceptance and the local delivery packet, then stop. The separate wortmath project already exists. No M5, library work or AIDD changes.
