@@ -5,3 +5,5 @@ Reviewer /root/stocksecurity on codex/m4-ingredient-inventory. Integrated range 
 Approved with no findings. Four tests independently passed with SQLite. Inspected PostgreSQL results, account isolation, CI and migration. No independent PostgreSQL rerun.
 
 No deferrals. Synthetic data and Chrome emulation only. All changes require current-head reassessment before Pixel handoff.
+
+Round 2 · /root/stocksecurity approved 1980432..0316e4230c7b62dd768d53e53d846a7e541b978e against parent 9858e1e. Four isolated SQLite tests and nine catalogue visibility checks passed. No findings. PostgreSQL evidence inspected separately.

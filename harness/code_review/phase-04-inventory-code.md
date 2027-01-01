@@ -7,3 +7,5 @@ Changes requested. P2 M4-STAFF-1, F3/M4-4. Archive PostgreSQL tests (4), schema 
 At hops.html:107, grains.html:112 and yeasts.html:111 the Add actions started beyond a 390px viewport. Selenium scrolled sideways on click. Coordinator reproduced before navigation, placed the action beside each name and isolated wide tables in scrollable regions. Awaiting confirmation on correction.
 
 No deferrals. Synthetic data and Chrome emulation only. All changes require current-head reassessment before Pixel handoff.
+
+Round 2 · /root/stockstaff approved 1980432..0316e4230c7b62dd768d53e53d846a7e541b978e against parent 9858e1e. M4-STAFF-1 resolved. All three catalogues fit 390px with actions between x66 and x199 before clicking. Four archived inventory tests, independent Chrome check and diff check passed.

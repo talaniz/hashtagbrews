@@ -7,3 +7,5 @@ Changes requested. P2 INV-MOBILE-1, F3/M4-4. Independently reproduced using offl
 At hops.html:107, grains.html:112 and yeasts.html:111 the Add actions started beyond a 390px viewport. Selenium scrolled sideways on click. Coordinator reproduced before navigation, placed the action beside each name and isolated wide tables in scrollable regions. Awaiting confirmation on correction.
 
 No deferrals. Synthetic data and Chrome emulation only. All changes require current-head reassessment before Pixel handoff.
+
+Round 2 · /root/stockmilestone approved 1980432..0316e4230c7b62dd768d53e53d846a7e541b978e against parent 9858e1e. INV-MOBILE-1 resolved. Independent offline Chrome check confirmed all three 390px pages and visible Add links before clicks. Inspected new screenshots, sampled video, 100 regression tests and both Chrome results. No open findings.
