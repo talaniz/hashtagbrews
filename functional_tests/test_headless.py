@@ -88,6 +88,18 @@ class InventoryBrowser(StaticLiveServerTestCase):
             self.assertTrue(browser.execute_script(
                 'return document.documentElement.scrollWidth <= arguments[0]', width))
 
+        login()
+        for tablet_width in (768, 991, 992):
+            browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
+                'width': tablet_width, 'height': 900, 'deviceScaleFactor': 1, 'mobile': False,
+            })
+            browser.get(self.live_server_url + reverse('beerdb_main'))
+            bar = visible('.navbar-fixed-top')
+            heading = visible('#beerdb_header')
+            self.assertLessEqual(bar.rect['y'] + bar.rect['height'], heading.rect['y'])
+            self.assertTrue(visible('a[href="%s"]' % reverse('inventory')).is_displayed())
+        browser.delete_all_cookies()
+
         for device, width, height in [('desktop', 1366, 900), ('mobile', 390, 844)]:
             with self.subTest(device=device):
                 browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {

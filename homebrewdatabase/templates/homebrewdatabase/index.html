@@ -66,10 +66,10 @@
                                 </ul>
                         </li>
                     </li>
-                    <li>
+                    <li class="hidden-sm">
                         <a href="#">Calculator</a>
                     </li>
-                    <li>
+                    <li class="hidden-sm">
                         <a href="#">Order</a>
                     </li>
                 </ul>
@@ -77,7 +77,7 @@
                     {% if user.is_authenticated %}
                     <li><a href="{% url 'inventory' %}">My inventory</a></li>
                     <li>
-                            <a href="#">{{ user.username }}</a>
+                            <a class="account-name" href="#">{{ user.username }}</a>
                     </li>
                     <li>
                             <form action="{% url 'logout' %}" method="POST" class="navbar-form">

@@ -7,3 +7,7 @@ All four criteria, rollback, scans, independent staff, security, milestone and E
 ## Draft checkpoint
 
 [PR 16](https://github.com/talaniz/hashtagbrews/pull/16) opened at 0316e42. M4-1 to M4-4 have local evidence. All 100 deterministic tests, two browser workflows, migration reversal and restore, both audits and local Gitleaks passed. Staff and milestone confirmed the single offscreen link issue resolved. Security approved. Recheck exact-head reviews, CI, Devin and final report in the PR before Pixel handoff. The merge, post-merge acceptance, retrospective and final packet remain pending at this checkpoint.
+
+## Tablet follow-up
+
+At 5d0b3af all four independent roles approved and Actions passed. Devin's tablet finding was reproduced and the navigation correction passed three new viewport assertions. The PR remains draft at this checkpoint pending exact-head rechecks, thread resolution and offline validation. Pixel alone merges.

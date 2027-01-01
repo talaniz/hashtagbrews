@@ -58,11 +58,6 @@
 }
 /* The shared footer's Bootstrap row normally sits inside a padded container. */
 footer .row { margin-inline: 0; }
-.navbar-inverse .navbar-nav > li > a { color: #dedede; }
-@media (max-width: 991px) {
-    .navbar-brand img { max-width: 148px; height: auto; }
-    .navbar-nav > li > a { padding-inline: 8px; }
-}
 .catalogue-scroll { max-width: 100%; overflow-x: auto; }
 .catalogue-scroll td:nth-child(2) { overflow-wrap: anywhere; min-width: 150px; }
 .catalogue-scroll .stock-link {

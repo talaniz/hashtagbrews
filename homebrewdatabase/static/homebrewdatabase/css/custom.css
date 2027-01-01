@@ -20,3 +20,16 @@ div#deletehops {
 div#add_button {
     left: 50px;
 }
+
+/* Keep the shared fixed navigation on one line when signed in. */
+.navbar-nav .account-name {
+    max-width: 110px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.navbar-inverse .navbar-nav > li > a { color: #dedede; }
+@media (max-width: 991px) {
+    .navbar-brand img { max-width: 148px; height: auto; }
+    .navbar-nav > li > a { padding-inline: 8px; }
+}

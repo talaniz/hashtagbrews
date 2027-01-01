@@ -163,3 +163,7 @@ At 93d9043 all four independent reviews and [CI](https://github.com/talaniz/hash
 At 9858e1e the inventory tests, 100-test regression, rollback rehearsal and Chrome workflows passed. Independent staff and milestone reviews found offscreen catalogue links before Selenium auto-scrolled. Security approved. Correct F3 by moving Add next to the name and checking layout before interaction on every catalogue. Retain failures and revised captures under the external M4 evidence directory.
 
 [Draft PR 16](https://github.com/talaniz/hashtagbrews/pull/16) at 0316e42 passed independent staff, security, milestone and E2E assessment. Both reports of the same layout finding are resolved. Repeat exact-head verification and validate the evaluation and PR summary after these records. See the PR for current dispositions. Pixel retains merge authority.
+
+### M4 tablet correction
+
+At 5d0b3af independent reviewers and Actions passed. [Devin identified tablet overlap](https://github.com/talaniz/hashtagbrews/pull/16#discussion_r5117752738). Chrome reproduced a 101px fixed header obscuring a heading starting at 70px. Apply compact navigation on all tablet pages, truncate long display names and hide the two unimplemented placeholder links at the small Bootstrap breakpoint. Keep inventory visible. Added real Chrome assertions at 768, 991 and 992px. Reconfirm all reviews and provider results on the corrective revision.
