@@ -1,0 +1,12 @@
+{% extends 'homebrewdatabase/index.html' %}
+{% load static %}
+{% block title %}<title>My inventory · Hashtag Brews</title>{% endblock %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'homebrewdatabase/css/inventory.css' %}">
+{% endblock %}
+{% block content %}
+<main class="stock">
+    <p class="eyebrow"># Hashtag Brews &nbsp; / &nbsp; Personal stock</p>
+    {% block stock %}{% endblock %}
+</main>
+{% endblock %}

@@ -168,3 +168,35 @@ class Yeast(models.Model):
 
     def __unicode__(self):
         return self.name
+
+
+class Stock(models.Model):
+    """One private supply, independent of subsequent catalogue changes."""
+
+    TYPES = [('hop', 'Hops'), ('grain', 'Grain'), ('yeast', 'Yeast')]
+    MASS = [('g', 'Grams'), ('kg', 'Kilograms'), ('oz', 'Ounces'), ('lb', 'Pounds')]
+    PACKAGES = [('pack', 'Packages')]
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='stock',
+                              on_delete=models.CASCADE)
+    kind = models.CharField(max_length=5, choices=TYPES)
+    source_id = models.PositiveIntegerField()
+    name = models.CharField(max_length=200)
+    quantity = models.DecimalField(max_digits=12, decimal_places=3)
+    unit = models.CharField(max_length=4, choices=MASS + PACKAGES)
+
+    class Meta:
+        ordering = ['name', 'pk']
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(quantity__gte=0, quantity__lte='999999999.999'),
+                name='stock_balance_range',
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(kind__in=['hop', 'grain'], unit__in=['g', 'kg', 'oz', 'lb'])
+                    | models.Q(kind='yeast', unit='pack', quantity=models.functions.Floor('quantity'))
+                ),
+                name='stock_compatible_units',
+            ),
+        ]
