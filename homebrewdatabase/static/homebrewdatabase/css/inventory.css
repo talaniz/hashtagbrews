@@ -1,0 +1,65 @@
+.stock {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 42px 20px;
+    color: #213c35;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+.stock .eyebrow, .stock small {
+    text-transform: uppercase;
+    font-weight: bold;
+    letter-spacing: .12em;
+    color: #566348;
+    font-size: 12px;
+}
+.stock h1 { margin: 8px 0 22px; font-weight: bold; }
+.stock h2 { margin: 4px 0 8px; font-size: 21px; font-weight: 600; }
+.stock a { color: #146047; text-decoration: underline; padding: 10px 4px; }
+.stock button, .stock input, .stock select {
+    border-radius: 5px;
+    padding: 10px 14px;
+    min-height: 44px;
+    border: 1px solid #647972;
+    background: white;
+    color: inherit;
+}
+.stock input, .stock select { width: 100%; display: block; }
+.stock button { background: #16563f; color: white; border-color: #16563f; font-weight: bold; }
+.stock button:hover { background: #103c2e; }
+.stock .remove { color: #932b21; background: white; border-color: #be938d; }
+.stock .remove:hover { background: #fff0ec; }
+.stock :focus-visible { outline: 3px solid #994700; outline-offset: 3px; }
+.stock .sources, .panel-stock, .stock article, .stock .controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+}
+.panel-stock, .no-stock {
+    background: #f3f5ef;
+    margin: 18px 0;
+    padding: 20px;
+    border-radius: 9px;
+    align-items: end;
+}
+.panel-stock > div { flex: 1 1 165px; min-width: 0; }
+.panel-stock > div:first-of-type { flex-grow: 2; }
+.stock .errorlist { color: #892315; padding-left: 18px; }
+.stock article { padding: 18px 8px; border-bottom: 1px solid #ced8d3; }
+.stock .ingredient { flex: 1 1 200px; min-width: 0; }
+.stock .amount { font-variant-numeric: tabular-nums; margin-right: 18px; }
+.stock .controls form { margin: 0; }
+@media (max-width: 600px) {
+    .stock { padding: 24px 16px; }
+    .stock .sources strong, .stock .ingredient, .panel-stock > div { flex-basis: 100%; }
+    .stock .controls { width: 100%; justify-content: space-between; }
+    .stock h1 { font-size: 30px; }
+}
+/* The shared footer's Bootstrap row normally sits inside a padded container. */
+footer .row { margin-inline: 0; }
+.navbar-inverse .navbar-nav > li > a { color: #dedede; }
+@media (max-width: 991px) {
+    .navbar-brand img { max-width: 148px; height: auto; }
+    .navbar-nav > li > a { padding-inline: 8px; }
+}

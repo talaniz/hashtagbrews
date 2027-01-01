@@ -33,6 +33,7 @@
         <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
     <![endif]-->
 
+    {% block page_styles %}{% endblock %}
 </head>
 
 <body>
@@ -74,6 +75,7 @@
                 </ul>
                 <ul class="nav navbar-nav navbar-right">
                     {% if user.is_authenticated %}
+                    <li><a href="{% url 'inventory' %}">My inventory</a></li>
                     <li>
                             <a href="#">{{ user.username }}</a>
                     </li>

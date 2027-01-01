@@ -1,0 +1,41 @@
+{% extends 'homebrewdatabase/stock_base.html' %}
+{% block stock %}
+<h1>My inventory</h1>
+<nav class="sources" aria-label="Choose a catalogue to add stock">
+    <strong>Add from the catalogue</strong>
+    <a href="{% url 'hops_list' %}">+ Hops</a>
+    <a href="{% url 'grains_list' %}">+ Grain</a>
+    <a href="{% url 'yeasts_list' %}">+ Yeast</a>
+</nav>
+<form class="panel-stock" method="get">
+    {{ filters.as_div }}
+    <button>Filter</button>
+    <a href="{% url 'inventory' %}">Clear</a>
+</form>
+{% for row in rows %}
+<article>
+    <div class="ingredient">
+        <small>{{ row.get_kind_display }}</small>
+        <h2>{{ row.name }}</h2>
+    </div>
+    <strong class="amount">{{ row.quantity|floatformat:"-3" }} {{ row.unit }}{% if not row.quantity %} · Depleted{% endif %}</strong>
+    <div class="controls">
+        <a href="{% url 'stock_edit' row.pk %}" aria-label="Adjust {{ row.name }}">Adjust</a>
+        <form method="post" action="{% url 'stock_remove' row.pk %}">
+            {% csrf_token %}
+            <button class="remove" aria-label="Remove {{ row.name }}">Remove</button>
+        </form>
+    </div>
+</article>
+{% empty %}
+{% if not filters.errors %}
+<div class="no-stock" role="status">
+    {% if filtered %}
+    <h2>No matching stock</h2><p>Try another name or clear the filters.</p>
+    {% else %}
+    <h2>Your inventory is empty</h2><p>Choose a catalogue above, then select Add to inventory.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endfor %}
+{% endblock %}

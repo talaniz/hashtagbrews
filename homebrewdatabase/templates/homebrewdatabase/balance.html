@@ -1,0 +1,13 @@
+{% extends 'homebrewdatabase/stock_base.html' %}
+{% block stock %}
+<h1>{% if adding %}Add to inventory{% else %}Adjust stock{% endif %}</h1>
+<h2>{{ row.name }} · {{ row.get_kind_display }}</h2>
+<p>{% if adding %}Each addition creates a separate entry.{% else %}Enter the new total. Changing the unit does not convert the amount.{% endif %}
+Zero marks the entry as depleted.</p>
+<form class="panel-stock" method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button>Save stock</button>
+    <a href="{% url 'inventory' %}">Cancel</a>
+</form>
+{% endblock %}

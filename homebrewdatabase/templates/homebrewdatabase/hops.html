@@ -81,6 +81,7 @@
                 <th>Max Alpha Acid</th>
                 <th>Country of Origin</th>
                 <th>Comments</th>
+            {% if user.is_authenticated %}<th scope="col">Inventory</th>{% endif %}
             </tr>
             {% for hop in hops %}
             <tr>
@@ -102,6 +103,9 @@
                 <td>{{ hop.max_alpha_acid }}</td>
                 <td>{{ hop.country }}</td>
                 <td>{{ hop.comments }}</td>
+            {% if user.is_authenticated %}
+                    <td><a href="{% url 'stock_add' 'hop' hop.id %}" aria-label="Add {{ hop.name }} to inventory">Add to inventory</a></td>
+                {% endif %}
             </tr>
             {% endfor %}
         </table>

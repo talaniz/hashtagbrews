@@ -81,6 +81,7 @@
                 <th>Grain Type</th>
                 <th>Specific Gravity</th>
                 <th>Comments</th>
+            {% if user.is_authenticated %}<th scope="col">Inventory</th>{% endif %}
             </tr>
             {% for grain in grains %}
             <tr>
@@ -107,6 +108,9 @@
                 <td>{{ grain.grain_type }}</td>
                 <td>{{ grain.specific_gravity }}</td>
                 <td>{{ grain.comments }}</td>
+            {% if user.is_authenticated %}
+                    <td><a href="{% url 'stock_add' 'grain' grain.id %}" aria-label="Add {{ grain.name }} to inventory">Add to inventory</a></td>
+                {% endif %}
             </tr>
             {% endfor %}
         </table>

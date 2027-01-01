@@ -82,7 +82,8 @@
                         <th>Attenuation</th>
                         <th>Flocculation</th>
                         <th>Comments</th>
-                    </tr>
+                    {% if user.is_authenticated %}<th scope="col">Inventory</th>{% endif %}
+            </tr>
                     {% for yeast in yeasts %}
                     <tr>
                         {% if user.is_authenticated and yeast.user_id == user.pk %}
@@ -106,7 +107,10 @@
                         <td>{{ yeast.attenuation }}</td>
                         <td>{{ yeast.flocculation }}</td>
                         <td>{{ yeast.comments }}</td>
-                    </tr>
+                    {% if user.is_authenticated %}
+                    <td><a href="{% url 'stock_add' 'yeast' yeast.id %}" aria-label="Add {{ yeast.name }} to inventory">Add to inventory</a></td>
+                {% endif %}
+            </tr>
                     {% endfor %}
             </table>
         {% include 'homebrewdatabase/pagination.html' %}
