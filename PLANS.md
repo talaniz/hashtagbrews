@@ -157,3 +157,7 @@ At 93d9043 all four independent reviews and [CI](https://github.com/talaniz/hash
 ## M4 delivery
 
 [Pixel accepted M3](https://delightful-devrel.slack.com/archives/C0CV50AQW2Z/p1798589592794999) at 19804323abd8e74c94346224512d66c3884a7fb8. Devin's edit finding was resolved and PR 15 merged. See [M4 contract](harness/contracts.json), [decisions](harness/build_plan.md) and [verification](harness/tests.md#m4-verification). All four criteria are mandatory. Pixel verifies the exact reviewed head and alone merges. Confirm main CI, acceptance and the local delivery packet, then stop. The separate wortmath project already exists. No M5, library work or AIDD changes.
+
+### M4 review history
+
+At 9858e1e the inventory tests, 100-test regression, rollback rehearsal and Chrome workflows passed. Independent staff and milestone reviews found offscreen catalogue links before Selenium auto-scrolled. Security approved. Correct F3 by moving Add next to the name and checking layout before interaction on every catalogue. Retain failures and revised captures under the external M4 evidence directory.

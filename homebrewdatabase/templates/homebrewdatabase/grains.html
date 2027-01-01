@@ -1,5 +1,8 @@
 {% extends 'homebrewdatabase/index.html' %}
 {% load static %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'homebrewdatabase/css/inventory.css' %}">
+{% endblock %}
 
 {% block title %}<title>Homebrew Materials Database</title>{% endblock %}
 {% block content %}
@@ -73,7 +76,8 @@
         </div>
     </div>
     <!--Table data begins here-->
-    <table id="list_table" class="table table-bordered table-striped">
+    <div class="catalogue-scroll" tabindex="0" role="region" aria-label="Ingredient catalogue">
+        <table id="list_table" class="table table-bordered table-striped">
             <tr>
                 <th></th>
                 <th>Name</th>
@@ -81,7 +85,6 @@
                 <th>Grain Type</th>
                 <th>Specific Gravity</th>
                 <th>Comments</th>
-            {% if user.is_authenticated %}<th scope="col">Inventory</th>{% endif %}
             </tr>
             {% for grain in grains %}
             <tr>
@@ -99,20 +102,23 @@
                        href="{% url 'updategrains' pk=grain.id %}{{ edit_suffix }}">
                     {{ grain.name }}
                     </a>
+                    {% include "homebrewdatabase/stock_link.html" with item=grain kind="grain" %}
                 </td>
                 {% else %}
                 <td></td>
-                <td>{{ grain.name }}</td>
+                <td>{{ grain.name }}
+                    {% if user.is_authenticated %}
+                        {% include "homebrewdatabase/stock_link.html" with item=grain kind="grain" %}
+                    {% endif %}
+                </td>
                 {% endif %}
                 <td>{{ grain.degrees_lovibond }}</td>
                 <td>{{ grain.grain_type }}</td>
                 <td>{{ grain.specific_gravity }}</td>
                 <td>{{ grain.comments }}</td>
-            {% if user.is_authenticated %}
-                    <td><a href="{% url 'stock_add' 'grain' grain.id %}" aria-label="Add {{ grain.name }} to inventory">Add to inventory</a></td>
-                {% endif %}
             </tr>
             {% endfor %}
         </table>
+        </div>
         {% include 'homebrewdatabase/pagination.html' %}
 {% endblock %}

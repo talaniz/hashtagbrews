@@ -62,7 +62,11 @@ class InventoryBrowser(StaticLiveServerTestCase):
         from selenium.webdriver.common.keys import Keys
         from selenium.webdriver.support.ui import Select
 
+        from homebrewdatabase.tests.test_authorization import INGREDIENTS
+
         user = User.objects.create_user('morgan', password='Test-only porter 42')
+        for _, model, _, _, fields in INGREDIENTS[1:]:
+            model.objects.create(user=user, **fields)
         Hop.objects.create(user=user, name='Cascade', country='USA', comments='Citrus',
                            min_alpha_acid=4, max_alpha_acid=6)
         options = webdriver.ChromeOptions()
@@ -92,7 +96,11 @@ class InventoryBrowser(StaticLiveServerTestCase):
                 })
                 login()
                 self.assertIn('empty', visible('.no-stock').text)
-                visible('.sources a').click()
+                for kind in ('grain', 'yeast', 'hop'):
+                    browser.get(self.live_server_url + reverse(kind + 's_list'))
+                    link = visible('a[aria-label$="to inventory"]')
+                    fits()
+                    self.assertLessEqual(link.rect['x'] + link.rect['width'], width)
                 visible('a[aria-label="Add Cascade to inventory"]').click()
                 fits()
                 visible('#id_quantity').send_keys('125.5')

@@ -1,0 +1,7 @@
+# M4 security review
+
+Reviewer /root/stocksecurity on codex/m4-ingredient-inventory. Integrated range 19804323abd8e74c94346224512d66c3884a7fb8..9858e1e1c6dfa15d5cf76e8a9b569aa037e5979b. Implementation parent 615a04380033ee592832ba492be44cf18cbcefb1. Scope includes stock model, migration, forms, routes, views, catalogue links, inventory templates and styles, browser and Django tests, CI and planning records.
+
+Approved with no findings. Four tests independently passed with SQLite. Inspected PostgreSQL results, account isolation, CI and migration. No independent PostgreSQL rerun.
+
+No deferrals. Synthetic data and Chrome emulation only. All changes require current-head reassessment before Pixel handoff.

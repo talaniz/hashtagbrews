@@ -1,5 +1,8 @@
 {% extends 'homebrewdatabase/index.html' %}
 {% load static %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'homebrewdatabase/css/inventory.css' %}">
+{% endblock %}
         {% block title %}<title>Homebrew Materials Database</title>{% endblock %}
 
         {% block content %}
@@ -73,6 +76,7 @@
             </div>
         </div>
         <!--Table data begins here-->
+        <div class="catalogue-scroll" tabindex="0" role="region" aria-label="Ingredient catalogue">
         <table id="list_table" class="table table-bordered table-striped">
             <tr>
                 <th></th>
@@ -81,7 +85,6 @@
                 <th>Max Alpha Acid</th>
                 <th>Country of Origin</th>
                 <th>Comments</th>
-            {% if user.is_authenticated %}<th scope="col">Inventory</th>{% endif %}
             </tr>
             {% for hop in hops %}
             <tr>
@@ -93,22 +96,25 @@
                 <td><a id="{{ hop.name }}"
                        data-toggle="modal"
                        data-target="#updatehops"
-                       href="{% url 'updatehops' pk=hop.id %}{{ edit_suffix }}">{{ hop.name }}</a></td>
+                       href="{% url 'updatehops' pk=hop.id %}{{ edit_suffix }}">{{ hop.name }}</a>
+                    {% include "homebrewdatabase/stock_link.html" with item=hop kind="hop" %}</td>
                 {% else %}
                     <td></td>
-                    <td>{{ hop.name }}</td>
+                    <td>{{ hop.name }}
+                    {% if user.is_authenticated %}
+                        {% include "homebrewdatabase/stock_link.html" with item=hop kind="hop" %}
+                    {% endif %}
+                </td>
                 {% endif %}
 
                 <td>{{ hop.min_alpha_acid }}</td>
                 <td>{{ hop.max_alpha_acid }}</td>
                 <td>{{ hop.country }}</td>
                 <td>{{ hop.comments }}</td>
-            {% if user.is_authenticated %}
-                    <td><a href="{% url 'stock_add' 'hop' hop.id %}" aria-label="Add {{ hop.name }} to inventory">Add to inventory</a></td>
-                {% endif %}
             </tr>
             {% endfor %}
         </table>
+        </div>
         {% include 'homebrewdatabase/pagination.html' %}
 
         {% endblock %}

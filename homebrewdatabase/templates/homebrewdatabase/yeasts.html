@@ -1,6 +1,9 @@
 {% extends 'homebrewdatabase/index.html' %}
 
 {% load static %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'homebrewdatabase/css/inventory.css' %}">
+{% endblock %}
         {% block title %}<title>Yeasts | Homebrew Materials Database</title>{% endblock %}
 
         {% block content %}
@@ -70,7 +73,8 @@
             </div>
         </div>
             <!-- Table data begins here -->
-            <table id="list_table" class="table table-bordered table-striped">
+            <div class="catalogue-scroll" tabindex="0" role="region" aria-label="Ingredient catalogue">
+        <table id="list_table" class="table table-bordered table-striped">
                     <tr>
                         <th></th>
                         <th>Name</th>
@@ -82,7 +86,6 @@
                         <th>Attenuation</th>
                         <th>Flocculation</th>
                         <th>Comments</th>
-                    {% if user.is_authenticated %}<th scope="col">Inventory</th>{% endif %}
             </tr>
                     {% for yeast in yeasts %}
                     <tr>
@@ -93,10 +96,15 @@
                         <td><a id="{{ yeast.name }}"
                                data-toggle="modal"
                                data-target="#updateyeasts"
-                               href="{% url 'updateyeasts' pk=yeast.id %}{{ edit_suffix }}">{{ yeast.name }}</a></td>
+                               href="{% url 'updateyeasts' pk=yeast.id %}{{ edit_suffix }}">{{ yeast.name }}</a>
+                    {% include "homebrewdatabase/stock_link.html" with item=yeast kind="yeast" %}</td>
                         {% else %}
                         <td></td>
-                        <td>{{ yeast.name }}</td>
+                        <td>{{ yeast.name }}
+                    {% if user.is_authenticated %}
+                        {% include "homebrewdatabase/stock_link.html" with item=yeast kind="yeast" %}
+                    {% endif %}
+                </td>
                         {% endif %}
 
                         <td>{{ yeast.lab }}</td>
@@ -107,11 +115,9 @@
                         <td>{{ yeast.attenuation }}</td>
                         <td>{{ yeast.flocculation }}</td>
                         <td>{{ yeast.comments }}</td>
-                    {% if user.is_authenticated %}
-                    <td><a href="{% url 'stock_add' 'yeast' yeast.id %}" aria-label="Add {{ yeast.name }} to inventory">Add to inventory</a></td>
-                {% endif %}
             </tr>
                     {% endfor %}
             </table>
+        </div>
         {% include 'homebrewdatabase/pagination.html' %}
         {% endblock %}
